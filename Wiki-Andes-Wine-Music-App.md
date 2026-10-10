@@ -1,6 +1,9 @@
 Jhon Edman Linares Rivera - [je.linaresr@uniandes.edu.co](mailto:je.linaresr@uniandes.edu.co)
+
 Nicolas Zambrano Madero - [n.zambrano3@uniandes.edu.co](mailto:n.zambrano3@uniandes.edu.co)
+
 Jesus Enrique Quesada Diaz - [je.quesadad@uniandes.edu.co](mailto:je.quesadad@uniandes.edu.co)
+
 Juan Martin Santos Ayala - [j.santosa@uniandes.edu.co](mailto:j.santosa@uniandes.edu.co)
 
 Compromisos del grupo:
