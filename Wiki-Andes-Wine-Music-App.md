@@ -8,6 +8,8 @@ Juan Martin Santos Ayala - [j.santosa@uniandes.edu.co](mailto:j.santosa@uniandes
 
 Compromisos del grupo:
 
+Horario: El equipo se compromete reunirse todo los Lunes de 7 - 8 pm para realizar una sincronización con los avances o dudas que puede tener alguno de los integrantes.
+
 1. **Acuerdos**: Acordaremos con anterioridad las reuniones que vamos a tener para poder cumplir con los objetivos del curso.
 2. **Puntualidad:** Nos conectaremos a la hora acordada o llegaremos 5 minutos antes de cada reunión, y si alguien del equipo no puede asistir avisará al grupo con tiempo de anticipación.
 3. **Cumplimiento de entregas internas:** Nos comprometemos a realizar las tareas comprometidas en las sesiones que tenga el equipo.
