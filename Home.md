@@ -1,1 +1,14 @@
-Welcome to the Andes-Vynils-App wiki!
+Jhon Edman Linares Rivera - [je.linaresr@uniandes.edu.co](mailto:je.linaresr@uniandes.edu.co)
+Nicolas Zambrano Madero - [n.zambrano3@uniandes.edu.co](mailto:n.zambrano3@uniandes.edu.co)
+Jesus Enrique Quesada Diaz - [je.quesadad@uniandes.edu.co](mailto:je.quesadad@uniandes.edu.co)
+Juan Martin Santos Ayala - [j.santosa@uniandes.edu.co](mailto:j.santosa@uniandes.edu.co)
+
+Compromisos del grupo:
+
+1. **Acuerdos**: Acordaremos con anterioridad las reuniones que vamos a tener para poder cumplir con los objetivos del curso.
+2. **Puntualidad:** Nos conectaremos a la hora acordada o llegaremos 5 minutos antes de cada reunión, y si alguien del equipo no puede asistir avisará al grupo con tiempo de anticipación.
+3. **Cumplimiento de entregas internas:** Nos comprometemos a realizar las tareas comprometidas en las sesiones que tenga el equipo.
+4. **Comunicación respetuosa y oportuna:** En las sesiones con el equipo mantendremos una conversación respetuosa y respetando el MAAD.
+5. **Apoyo mutuo y transparencia:** Si alguien tiene dificultades con su parte, lo comunicará al grupo con tiempo y el equipo buscará apoyarlo; las decisiones importantes se tomarán entre todo el equipo.
+
+Utilizaremos metodología Scrum y llevaremos comunicación continua por medio de un grupo creado en slack por los estudiantes, acordaremos de antemano sesiones para compartir las tareas asignadas o resolver dudas y dificultades que tenga el equipo.
