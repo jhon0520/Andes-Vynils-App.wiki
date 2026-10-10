@@ -1,3 +1,1 @@
-# h1
-
-# h2
+En la primera semana, la entrega consiste en incluir el enlace al repositorio en el espacio disponible para ello a través de Coursera, en las fechas indicadas. Este enlace será el mismo que se revisará en cada una de las semanas para avances de iteración e iteración terminada.
