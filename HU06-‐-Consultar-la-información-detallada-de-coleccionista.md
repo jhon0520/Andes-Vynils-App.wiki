@@ -21,5 +21,5 @@
 ## Notas Técnicas / Adjuntos
 * Endpoints asociados: `GET /collectors/{id}` y `GET /collectors/{id}/albums`
 * El precio no trae moneda en el servicio, por lo que se muestra sin símbolo de moneda.
-* Diseño de la HU06 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=0-1&p=f)
+* Diseño de la HU06 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=3-9&t=eAkbsfly3dKv5HI9-0)
 * [Ver diseño en el wireframe comprometido](https://send-sauna-69077229.figma.site/)
