@@ -3,24 +3,11 @@
 ## Backlog:
 
 <details>
-<summary>Backlog<summary>
-  
-  <details>
-  <summary> Refreshers </summary>
+<summary>HU's</summary>
   <ul>
-    <li> Algorithmics </li>
-    <li> Basic tools </li>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01">custom name hu01</a> </li>
+        <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01">custom name hu01</a> </li>
   </ul>
-  </details>
-
-  <details>
-  <summary> Semester 1 </summary>
-  <ul>
-    <li> Data Visualization </li>
-    <li> Ethics </li>
-  </ul>
-  </details>
-  
 </details>
 
 
