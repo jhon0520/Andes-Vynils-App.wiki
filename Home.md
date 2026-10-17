@@ -22,6 +22,9 @@ Horario: El equipo se compromete reunirse todo los Lunes de 7 - 8 pm para realiz
 
 Utilizaremos metodología Scrum y llevaremos comunicación continua por medio de un grupo creado en slack por los estudiantes, acordaremos de antemano sesiones para compartir las tareas asignadas o resolver dudas y dificultades que tenga el equipo.
 
+## Actas por Semana
+
+Se adjunta documento con acta y evidencias de reunión del equipo [Documento](https://docs.google.com/document/d/18FE3xbBaMrto_UNlFDcZVraxfUT13bbsTulDw_RbJc0/edit?usp=sharing).
 
 ## Diseño de mockups de Wine Music App
 
