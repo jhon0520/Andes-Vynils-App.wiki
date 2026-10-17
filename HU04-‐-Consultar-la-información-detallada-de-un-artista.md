@@ -21,5 +21,5 @@
 ## Notas Técnicas / Adjuntos
 * Endpoints asociados: `GET /bands/{id}`, `GET /musicians/{id}` y `GET /performerprizes`
 * El artista trae sus premios solo con id y fecha; el nombre y la organización se obtienen de `GET /performerprizes`.
-* Diseño de la HU04 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=0-1&p=f)
+* Diseño de la HU04 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=17-6&t=eL3Ndg8hSUcBuqfP-0)
 * [Ver diseño en el wireframe comprometido](https://send-sauna-69077229.figma.site/)
