@@ -11,11 +11,11 @@
 
 ## Criterios de Aceptación
 - [ ] El catálogo muestra todos los álbumes en una cuadrícula de dos columnas, con portada, nombre, intérprete, año y género.
-- [ ] Si la portada no carga, se muestra una funda de color con el nombre del álbum y el sello.
+- [ ] Si el catálogo no carga, se muestra una funda con mensaje de error asociado al fallo.
 - [ ] La búsqueda por nombre de álbum o de intérprete filtra la lista ya cargada, sin hacer nuevas llamadas al servicio.
-- [ ] El filtro por género ofrece Todos, Salsa, Rock, Clásica y Folk, y se combina con la búsqueda.
-- [ ] Si la búsqueda o el filtro no tienen resultados, se muestra un mensaje de «sin resultados».
-- [ ] Mientras carga se muestra un estado de carga; si el servicio falla, se muestra un mensaje de error con el botón «Reintentar».
+- [ ] El filtro por género ofrece categorías de acuerdo a la colección de álbumes presentes en la lista.
+- [ ] Si la búsqueda o el filtro no tienen resultados, se muestra una ilustración asociada al mensaje «sin resultados».
+- [ ] Mientras carga se muestra un estado de carga; si el servicio falla, se muestra una ilustración asociada a un error con el botón «Reintentar».
 - [ ] Tocar un álbum abre su detalle (HU02).
 - [ ] El botón «Crear álbum» solo aparece con el perfil coleccionista y abre el formulario de HU07.
 
