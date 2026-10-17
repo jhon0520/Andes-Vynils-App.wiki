@@ -1,0 +1,1 @@
+#### Como coleccionista quiero comentar un álbum para dar a conocer mi opinión
