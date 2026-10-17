@@ -25,5 +25,11 @@
 
 ## SP03
 
-> ### HU07: [HU07](https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01)
-> ### HU08: [HU08](https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01)
+>
+<details>
+<summary>HU's</summary>
+  <ul>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU07-%E2%80%90-Crear-un-%C3%A1lbum">HU07</a> </li>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU08-%E2%80%90-Asociar-tracks-con-un-%C3%A1lbum">HU08</a> </li>
+  </ul>
+</details>
