@@ -1,0 +1,1 @@
+#### Como coleccionista quiero agregar un álbum para poder venderlo o intercambiarlo
