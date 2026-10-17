@@ -13,9 +13,15 @@
 
 ## SP02:
 
-> ### HU04: [HU04](https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01)
-> ### HU05: [HU05](https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01)
-> ### HU06: [HU06](https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01)
+>
+<details>
+<summary>HU's</summary>
+  <ul>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU04-%E2%80%90-Consultar-la-informaci%C3%B3n-detallada-de-un-artista">HU04</a> </li>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU05-%E2%80%90-Consultar-listado-de-coleccionistas">HU05</a> </li>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU06-%E2%80%90-Consultar-la-informaci%C3%B3n-detallada-de-coleccionista">HU06</a> </li>
+  </ul>
+</details>
 
 ## SP03
 
