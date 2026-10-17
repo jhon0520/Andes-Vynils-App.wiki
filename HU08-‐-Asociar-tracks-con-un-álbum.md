@@ -15,7 +15,7 @@
 - [ ] Nombre y duración son obligatorios; la duración usa el formato mm:ss con segundos entre 00 y 59.
 - [ ] El botón «Agregar track» queda deshabilitado mientras falte un dato o la duración no sea válida.
 - [ ] Al guardar, la hoja se cierra y el detalle del álbum muestra el track nuevo en el tracklist.
-- [ ] Si el servicio falla, se muestra el mensaje y se conservan los datos ingresados.
+- [ ] Si el servicio falla, se muestra el mensaje de error y se conservan los datos ingresados.
 - [ ] «Cancelar» cierra la hoja sin cambios.
 
 ## Notas Técnicas / Adjuntos
