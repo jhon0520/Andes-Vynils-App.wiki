@@ -5,8 +5,8 @@
 <details>
 <summary>HU's</summary>
   <ul>
-    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01">custom name hu01</a> </li>
-        <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01">custom name hu01</a> </li>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU01-%E2%80%90-Consultar-cat%C3%A1logo-de-%C3%A1lbumes">HU01</a> </li>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU01-%E2%80%90-Consultar-cat%C3%A1logo-de-%C3%A1lbumes">HU02</a> </li>
   </ul>
 </details>
 
