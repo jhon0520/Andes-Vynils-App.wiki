@@ -1,6 +1,29 @@
 ## Wine Music
 
 ## Backlog:
+
+<details>
+<summary>Backlog<summary>
+  
+  <details>
+  <summary> Refreshers </summary>
+  <ul>
+    <li> Algorithmics </li>
+    <li> Basic tools </li>
+  </ul>
+  </details>
+
+  <details>
+  <summary> Semester 1 </summary>
+  <ul>
+    <li> Data Visualization </li>
+    <li> Ethics </li>
+  </ul>
+  </details>
+  
+</details>
+
+
 ## SP01:
 
 > ### HU01: [HU01](https://github.com/jhon0520/Andes-Vynils-App/wiki/SP01)
