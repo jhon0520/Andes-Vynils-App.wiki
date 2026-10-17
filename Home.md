@@ -1,4 +1,4 @@
-# Andes-Vynils-App
+# Wine Music
 
 Jhon Edman Linares Rivera - [je.linaresr@uniandes.edu.co](mailto:je.linaresr@uniandes.edu.co)
 
