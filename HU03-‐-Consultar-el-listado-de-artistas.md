@@ -20,5 +20,5 @@
 
 ## Notas Técnicas / Adjuntos
 * Endpoints asociados: `GET /musicians` y `GET /bands`
-* Diseño de la HU03 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=0-1&p=f)
+* Diseño de la HU03 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=17-5&t=eL3Ndg8hSUcBuqfP-0)
 * [Ver diseño en el wireframe comprometido](https://send-sauna-69077229.figma.site/)
