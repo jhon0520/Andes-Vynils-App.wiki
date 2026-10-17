@@ -21,4 +21,5 @@
 
 ## Notas Técnicas / Adjuntos
 * Endpoint asociado: `GET /albums`
+* Diseño de la HU01 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=0-1&p=f) 
 * [Ver diseño en el wireframe comprometido](https://send-sauna-69077229.figma.site/)
