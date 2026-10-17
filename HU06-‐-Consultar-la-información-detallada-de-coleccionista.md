@@ -1,0 +1,1 @@
+#### Como usuario visitante quiero ver el detalle de un collecionista para conocer sus gustos musicales
