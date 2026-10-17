@@ -5,7 +5,7 @@
 * **Estimación:** 5 puntos
 
 ## Descripción
-**Como** usuario visitante,  
+**Como** usuario visitante o coleccionista,  
 **quiero** ver el detalle de un álbum,  
 **para** ampliar la información sobre él.
 
