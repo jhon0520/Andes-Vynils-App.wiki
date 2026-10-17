@@ -1,0 +1,1 @@
+#### Como coleccionista quiero agregar mis artistas favoritos para que los demás usuarios conozcan mis gustos musicales
