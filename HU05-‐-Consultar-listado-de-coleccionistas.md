@@ -20,5 +20,5 @@
 
 ## Notas Técnicas / Adjuntos
 * Endpoint asociado: `GET /collectors`
-* Diseño de la HU06 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=17-7&t=eL3Ndg8hSUcBuqfP-0)
+* Diseño de la HU05 en [Figma](https://www.figma.com/design/4CKmBMf3pZgEf5rkBU9XRv/Wireframe-App-Vinilos?node-id=17-7&t=eL3Ndg8hSUcBuqfP-0)
 * [Ver diseño en el wireframe comprometido](https://send-sauna-69077229.figma.site/)
