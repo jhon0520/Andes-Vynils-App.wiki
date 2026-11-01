@@ -1,6 +1,4 @@
-# SP01 · Estrategia de pruebas
-
-## 1. Objetivo y alcance
+# 1. Objetivo y alcance
 
 Verificar que las historias del sprint 1 cumplen sus criterios de aceptación, consumen la API real de BackVynils, manejan bien los errores del servicio y no fallan en los dispositivos soportados.
 
@@ -195,7 +193,7 @@ Las rutas de Kotlin son relativas a `com/dev/wine/music/app` dentro de `app/src/
 
 | Elemento | Valor |
 |---|---|
-| Rama | `feature/hu02-detalle-album` (mismo código que `develop`), con las correcciones de los defectos D-01 y D-02 |
+| Rama | release, con las correcciones de los defectos D-01 y D-02 |
 | APK | `distributions/app-debug.apk`, compilado el 01/11/2026 |
 | Backend | BackVynils local en Docker, `http://192.168.1.6:3000/` (`api.base.url` en `local.properties`), con los 4 álbumes semilla |
 | Backend falso | `FakeBackendRule` (MockWebServer) en `localhost` del dispositivo, para las E2E de error |
