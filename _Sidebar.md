@@ -4,7 +4,10 @@
 * [Dashboard](https://github.com/users/jhon0520/projects/1)
 
 ## SP01:
- 
+
+* [Diseño arquitectónico](SP01-Arquitectura)
+* [Estrategia de pruebas](SP01-Estrategia-de-pruebas)
+
 <details>
 <summary>HU's</summary>
   <ul>
