@@ -19,7 +19,10 @@
 
 ## SP02:
 
+* [Diseño arquitectónico](SP02-Arquitectura)
+* [Estrategia de pruebas](SP02-Estrategia-de-pruebas)
 * [Micro-optimizaciones](SP02-Micro-optimizaciones)
+* [Perfilamiento](SP02-Perfilamiento)
 
 >
 <details>
