@@ -1,27 +1,148 @@
-# 1. Objetivo y alcance
+# SP01 · Estrategia de pruebas
 
-Verificar que las historias del sprint 1 cumplen sus criterios de aceptación, consumen la API real de BackVynils, manejan bien los errores del servicio y no fallan en los dispositivos soportados.
+**Wine Music (Vinilos)** · Equipo 10 · Sprint 1 (semanas 3 y 4)
 
-| HU | Historia | Responsable |
-|---|---|---|
-| HU01 | [Consultar catálogo de álbumes](HU01-‐-Consultar-catálogo-de-álbumes) | Jesús Quesada |
-| HU02 | [Consultar la información detallada de un álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum) | Jhon Linares |
-| HU03 | [Consultar el listado de artistas](HU03-‐-Consultar-el-listado-de-artistas) | Nicolás Zambrano |
+La estrategia sigue la plantilla del curso de *Pruebas automatizadas*: aplicación bajo pruebas, contexto, **objetivos por funcionalidad**, presupuesto, **TNT (técnicas, niveles y tipos)** y **distribución de esfuerzo**. Después vienen el entorno, los casos E2E, el inventario y los resultados de la ejecución.
+
+## Contenido
+
+1. [Aplicación bajo pruebas](#1-aplicación-bajo-pruebas)
+2. [Contexto de la estrategia](#2-contexto-de-la-estrategia)
+3. [Objetivos de la estrategia](#3-objetivos-de-la-estrategia)
+4. [Duración de la iteración y cronograma](#4-duración-de-la-iteración-y-cronograma)
+5. [Presupuesto de pruebas](#5-presupuesto-de-pruebas)
+6. [TNT: técnicas, niveles y tipos de prueba](#6-tnt-técnicas-niveles-y-tipos-de-prueba)
+7. [Distribución de esfuerzo](#7-distribución-de-esfuerzo)
+8. [Entorno](#8-entorno)
+9. [Herramientas y comandos](#9-herramientas-y-comandos)
+10. [Criterios de entrada y salida](#10-criterios-de-entrada-y-salida)
+11. [Gestión de datos de prueba](#11-gestión-de-datos-de-prueba)
+12. [Casos E2E por HU](#12-casos-e2e-por-hu)
+13. [Inventario de pruebas](#13-inventario-de-pruebas)
+14. [Resultados de ejecución y defectos](#14-resultados-de-ejecución-y-defectos)
+
+---
+
+## 1. Aplicación bajo pruebas
+
+### 1.1 Nombre
+Vinilos – *Wine Music* (paquete `com.dev.wine.music.app`).
+
+### 1.2 Versión
+`1.0` (versionCode 1), release del sprint 1. `minSdk 21` (Android 5.0 Lollipop), `targetSdk 35`.
+
+### 1.3 Descripción
+App nativa Android en Kotlin + Jetpack Compose para que **visitantes** y **coleccionistas** consulten un catálogo de álbumes de vinilo, sus artistas y los coleccionistas. Consume la API REST **BackVynils** (NestJS + PostgreSQL). Arquitectura MVVM + Repository + Service Adapter (Retrofit) con inyección de dependencias Hilt.
+
+### 1.4 Funcionalidades core (alcance del sprint 1)
+
+| HU | Funcionalidad | Pantalla | Endpoints | Responsable |
+|---|---|---|---|---|
+| HU01 | [Consultar catálogo de álbumes](HU01-‐-Consultar-catálogo-de-álbumes): búsqueda por nombre o intérprete y filtro por género | `AlbumListScreen` | `GET /albums` | Jesús Quesada |
+| HU02 | [Consultar la información detallada de un álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum): datos, tracks por lado, intérpretes y reseñas con autor | `AlbumDetailScreen` | `GET /albums/{id}`, `GET /collectors` | Jhon Linares |
+| HU03 | [Consultar el listado de artistas](HU03-‐-Consultar-el-listado-de-artistas): músicos y bandas, filtro por tipo | `ArtistListScreen` | `GET /musicians`, `GET /bands` | Nicolás Zambrano |
 
 **Fuera de alcance en este sprint:** las funciones que dependen de HU de sprints siguientes. Por ejemplo, el botón «Crear álbum» (HU07), «Agregar track» (HU08), el perfil coleccionista, la navegación al detalle de artista (HU04) y la pestaña Coleccionistas (HU05). Se probarán cuando se implementen esas historias.
 
-**Regresión:** como es el primer sprint, la regresión cubre la arquitectura base: arranque de la app, barra de navegación inferior y estados de carga, error y vacío.
+### 1.5 Diagrama de arquitectura
+Ver el [diagrama de componentes UML](SP01-Arquitectura#diagrama-de-componentes-uml). Las pruebas se ubican por capa: unitarias en `domain` y `data` con *fakes*, de ViewModel en `ui` con `MainDispatcherRule`, de componente Compose sin red y E2E sobre `MainActivity`.
 
-## 2. Niveles y tipos de prueba
+### 1.6 Diagrama de contexto
 
-| Nivel | Qué se prueba | Herramienta | Ubicación |
+```mermaid
+flowchart LR
+    V(["Visitor"]) -- browses --> APP["Vinilos App<br/>(Android 5.0+)"]
+    C(["Collector"]) -- browses --> APP
+    APP -- "REST / JSON" --> API["BackVynils API<br/>NestJS"]
+    API --> DB[("PostgreSQL")]
+    APP -- HTTPS --> IMG["Image hosts<br/>(covers, photos)"]
+    QA(["QA team<br/>JUnit · Compose UI Test · Kraken"]) -. tests .-> APP
+    QA -. "error scenarios" .-> FAKE["FakeBackendRule<br/>(MockWebServer)"]
+    FAKE -. replaces API .-> APP
+```
+
+### 1.7 Modelo de datos
+Entidades que verifican las pruebas: `Album` (name, cover, releaseDate, description, genre, recordLabel, tracks, performers, comments), `Track`, `Comment`, `Artist` (`MUSICIAN` | `BAND`) y `Collector`. Valores enumerados: `genre ∈ {Classical, Salsa, Rock, Folk}`. Diagrama: [modelo de dominio](SP01-Arquitectura#modelo-de-dominio).
+
+### 1.8 Modelo de GUI
+Barra inferior (Álbumes · Artistas · Coleccionistas) y detalle de álbum. Cada pantalla tiene los estados **cargando, datos, vacío, sin resultados y error (sin red, no encontrado, servidor) con «Reintentar»**. Wireframes: [wireframe comprometido](https://send-sauna-69077229.figma.site/). Las pruebas localizan los elementos por `testTag` (p. ej. `album_list`, `album_search_input`, `album_genre_tab_salsa`, `album_detail`, `artist_list`, `nav_artists`, `back_button`).
+
+## 2. Contexto de la estrategia
+
+### 2.1 Pruebas y versiones previas
+Es la primera versión de la app: no hay pruebas previas ni defectos heredados. En el inception solo se validaron los wireframes y las HU con el equipo.
+
+### 2.2 Objetivo de negocio
+Entregar a The Software Design Company (TSDC) una primera versión estable de las HU de consulta que funcione **desde Android 5.0 (API 21)**, con datos reales de BackVynils y manejo correcto de los errores del servicio, para que el cliente apruebe el avance hacia las HU siguientes.
+
+### 2.3 Regresión
+Como es el primer sprint, la regresión cubre la arquitectura base: arranque de la app, barra de navegación inferior y estados de carga, error y vacío.
+
+## 3. Objetivos de la estrategia
+
+Un objetivo por funcionalidad o pantalla. La tabla TNT (sección 6) indica cómo se prueba cada uno.
+
+| ID | Funcionalidad / pantalla | Objetivo de prueba | Casos E2E |
 |---|---|---|---|
-| Unitarias | Modelos, mappers, `safeApiCall`, casos de uso, repositorios con API falsa y ViewModels con `MainDispatcherRule` y repositorios falsos | JUnit 4, kotlinx-coroutines-test | `app/src/test` |
-| UI de componente | Cada `XxxContent` con un `UiState` fijo: carga, error con «Reintentar», «no encontrado», vacío, sin resultados, datos y eventos de clic | Compose UI Test (sobre Espresso) | `app/src/androidTest/.../ui` |
-| E2E con backend real | Flujos completos sobre `MainActivity` contra BackVynils (`api.base.url`) y sus datos semilla: listar, buscar, filtrar, abrir el detalle y volver | Compose UI Test + `createAndroidComposeRule<MainActivity>()` + Hilt | `app/src/androidTest/.../e2e/HUxx…E2ETest` |
-| E2E de errores | La misma app completa (ViewModel, caso de uso, repositorio, Retrofit, mapper) contra un backend falso que responde 500, 404, sin conexión o lista vacía | Compose UI Test + `FakeBackendRule` (MockWebServer) | `app/src/androidTest/.../e2e/HUxx…ErrorE2ETest` |
-| E2E de caja negra | Los recorridos principales sobre el APK instalado, escritos en Gherkin | Kraken (Appium + Cucumber) | `e2e/kraken/features` |
-| Exploratorias | Rotación, red caída, datos largos y dispositivo físico | Manual con ADB | Registro en esta página |
+| **OBJ-1** | HU01 · Catálogo de álbumes | Verificar que el catálogo muestra los álbumes del backend con nombre e intérprete; que la búsqueda (sin tildes ni mayúsculas) y el filtro por género devuelven solo los álbumes que cumplen ambos criterios; que «sin resultados» se puede limpiar, y que tocar un álbum abre su detalle. | E2E-HU01-01 a 05, K-HU01-01, K-HU01-02 |
+| **OBJ-2** | HU02 · Detalle de álbum | Verificar que el detalle muestra sello, fecha (dd/mm/aaaa), tracks por lado con su duración, intérpretes y reseñas con su autor; que un álbum inexistente muestra «no encontrado» sin «Reintentar», y que «Volver» regresa al catálogo. | E2E-HU02-01 a 04, K-HU02-01 |
+| **OBJ-3** | HU03 · Listado de artistas | Verificar que se listan músicos y bandas juntos (dos servicios en paralelo), que el filtro por tipo muestra solo el tipo elegido, que «Todos» los recupera y que cada músico muestra su banda o «Sin banda». | E2E-HU03-01 a 03, K-HU03-01 |
+| **OBJ-4** | Transversal · Errores y estados | Verificar en las tres pantallas los estados de carga, vacío, sin conexión, error del servidor (500) y no encontrado (404), y que «Reintentar» vuelve a cargar los datos. | E2E-HU01-06 a 08, E2E-HU02-05 a 07, E2E-HU03-04 y 05 |
+| **OBJ-5** | Transversal · Compatibilidad | Verificar que el APK se instala, abre y recorre las tres HU sin fallos en Android 5.0 (API 21), una versión media (API 30) y la más reciente (API 35). | Suite instrumentada + Kraken en cada versión |
+| **OBJ-6** | Transversal · Lógica y datos | Verificar que mappers, `safeApiCall`, repositorios, casos de uso y ViewModels transforman, ordenan y filtran los datos correctamente, sin red ni Android. | Unitarias U-01 a U-12 |
+
+## 4. Duración de la iteración y cronograma
+
+Sprint 1 = **2 semanas** (semanas 3 y 4 del curso). Las pruebas se escriben junto con cada HU: una HU solo se cierra con sus pruebas en verde.
+
+| Semana | Actividad |
+|---|---|
+| S3 | Definir la estrategia; pruebas unitarias y de componente al desarrollar cada HU (en el mismo PR) |
+| S4 (lunes a jueves) | E2E Compose (backend real y errores) y Kraken de HU01, HU02 y HU03 |
+| S4 (viernes y sábado) | Ejecución completa en los emuladores y en un dispositivo físico; registro de defectos |
+| S4 (domingo) | Reporte de resultados en esta página y release en `main` |
+
+Cada responsable automatiza las pruebas de su HU. La ejecución completa y el reporte se reparten en la reunión del lunes.
+
+## 5. Presupuesto de pruebas
+
+### 5.1 Recursos humanos
+
+| Integrante | Rol en pruebas | Dedicación estimada |
+|---|---|---|
+| Jesús Enrique Quesada Díaz | Pruebas de HU01: unitarias, componente, E2E y Kraken | 5 h/semana |
+| Jhon Edman Linares Rivera | Pruebas de HU02 y la infraestructura de E2E de errores (`FakeBackendRule`) | 5 h/semana |
+| Nicolas Zambrano Madero | Pruebas de HU03, estrategia y reporte de resultados en la wiki | 5 h/semana |
+| Juan Martin Santos Ayala | Compatibilidad (API 21, `minSdk 21`), análisis estático (lint) y APK del release | 5 h/semana |
+
+Total: 4 personas × 5 h × 2 semanas = **40 horas-persona**.
+
+### 5.2 Recursos computacionales
+
+| Recurso | Uso |
+|---|---|
+| 4 portátiles con Android Studio y JDK 17 | Desarrollo y ejecución de `./gradlew test` y `connectedDebugAndroidTest` |
+| Emuladores AVD: API 21 (Android 5.0), API 30 (Android 11) y API 35 (Android 15) | Compatibilidad (OBJ-5) y E2E |
+| Teléfono físico Motorola moto e20 (API 30) | Ejecución oficial de las E2E y de Kraken |
+| BackVynils en Docker (local) y en Render | Backend real para las E2E |
+| Node 20, Kraken y Appium | Escenarios Gherkin |
+
+### 5.3 Recursos económicos
+**USD 0.** Todas las herramientas son gratuitas o de código abierto (Android Studio, JUnit, Compose UI Test/Espresso, MockWebServer, Kraken, Appium, Docker) y el backend corre en el plan gratuito de Render. No se contratan servicios ni personal externo.
+
+## 6. TNT: técnicas, niveles y tipos de prueba
+
+| Nivel | Tipo | Técnica | Objetivo | Herramienta · ubicación |
+|---|---|---|---|---|
+| Unidad | Funcional (caja blanca) | Pruebas unitarias con API y repositorios falsos | OBJ-6, OBJ-1, OBJ-2, OBJ-3 | JUnit 4 + kotlinx-coroutines-test · `app/src/test` (mappers, `safeApiCall`, repositorios, casos de uso) |
+| Unidad | Funcional | ViewModel con `MainDispatcherRule` y repositorios falsos | OBJ-1, OBJ-2, OBJ-3, OBJ-4 | JUnit 4 · `AlbumListViewModelTest`, `AlbumDetailViewModelTest`, `ArtistListViewModelTest` |
+| Integración (UI de componente) | Funcional | Cada `XxxContent` con un `UiState` fijo: carga, error, «no encontrado», vacío, sin resultados, datos y clics | OBJ-1, OBJ-2, OBJ-3, OBJ-4 | Compose UI Test (sobre Espresso) · `app/src/androidTest/.../ui` |
+| Sistema | Funcional (caja negra) | E2E sobre `MainActivity` contra BackVynils real, con escenarios Dado / Cuando / Entonces | OBJ-1, OBJ-2, OBJ-3 | Compose UI Test + Hilt · `e2e/HUxx…E2ETest` |
+| Sistema | No funcional (robustez) | E2E de la app completa contra un backend falso que responde 500, 404, sin conexión o lista vacía | OBJ-4 | Compose UI Test + `FakeBackendRule` · `e2e/HUxx…ErrorE2ETest` |
+| Sistema (aceptación) | Funcional (caja negra) | Recorrido principal de cada HU en Gherkin sobre el APK instalado | OBJ-1, OBJ-2, OBJ-3 | Kraken (Appium + Cucumber) · `e2e/kraken/features` |
+| Sistema | No funcional (compatibilidad) | Instalación del APK y ejecución de la suite instrumentada en API 21, 30 y 35 | OBJ-5 | Emuladores AVD, moto e20, `adb install -r` |
+| Sistema | Exploratoria | Sesiones manuales de 30 min: rotación, red caída, datos largos | OBJ-4, OBJ-5 | Dispositivo físico + ADB |
+| Unidad | Estática | Análisis estático y lint estricto | OBJ-6 | `./gradlew lint` |
 
 > La app está hecha solo con Jetpack Compose, así que las pruebas de UI usan **Compose UI Test**, que corre sobre la infraestructura de Espresso (`AndroidJUnitRunner`, Espresso 3.7.0). Las vistas Compose no se localizan con `onView(withId())`; se localizan por `testTag` y por texto.
 
@@ -31,13 +152,30 @@ Verificar que las historias del sprint 1 cumplen sus criterios de aceptación, c
 
 ```mermaid
 flowchart TB
-    E2E["E2E · Compose sobre MainActivity + Kraken<br/>20 Compose + 4 Kraken"]
-    UIT["UI de componente · XxxContent<br/>25 pruebas"]
-    UNIT["Unitarias · JUnit<br/>55 pruebas"]
+    E2E["E2E · Compose on MainActivity + Kraken<br/>20 Compose + 4 Kraken"]
+    UIT["UI component · XxxContent<br/>25 tests"]
+    UNIT["Unit · JUnit<br/>55 tests"]
     E2E --- UIT --- UNIT
 ```
 
-## 3. Entorno
+## 7. Distribución de esfuerzo
+
+Horas-persona planeadas por semana y técnica (40 h en total):
+
+| Actividad / técnica | Semana 3 | Semana 4 | Total | % |
+|---|---:|---:|---:|---:|
+| Estrategia, objetivos y casos (Dado / Cuando / Entonces) | 4 | 1 | 5 | 12,5 % |
+| Unitarias (mappers, repositorios, casos de uso, ViewModels) | 8 | 2 | 10 | 25 % |
+| UI de componente (`XxxContent`) | 4 | 2 | 6 | 15 % |
+| E2E Compose con backend real y con backend falso | 2 | 7 | 9 | 22,5 % |
+| Kraken (un escenario por recorrido principal) | 1 | 3 | 4 | 10 % |
+| Compatibilidad (API 21/30/35) y exploratorias | 0 | 3 | 3 | 7,5 % |
+| Ejecución, defectos como issues y reporte en la wiki | 1 | 2 | 3 | 7,5 % |
+| **Total** | **20** | **20** | **40** | **100 %** |
+
+Por funcionalidad: HU01 30 % · HU02 30 % · HU03 25 % · transversales (errores, compatibilidad) 15 %.
+
+## 8. Entorno
 
 | Elemento | Valor |
 |---|---|
@@ -45,13 +183,13 @@ flowchart TB
 | Backend local (opcional) | [BackVynils](https://github.com/TheSoftwareDesignLab/BackVynils) en Docker; en `local.properties`, `api.base.url=http://10.0.2.2:3000/` para el emulador, o la IP del equipo para un dispositivo físico |
 | Backend falso | `FakeBackendRule` levanta MockWebServer en `localhost` dentro del dispositivo; no requiere configuración |
 | Datos de prueba | Datos semilla de BackVynils: «Buscando América» (Salsa, Rubén Blades, Elektra, 01/08/1984, primer track «Decisiones» 5:05, reseña de Manolo Bellon) y músicos y bandas como Queen. Para errores, `FakeBackendData`. |
-| Emuladores | Android 7.0 (API 24, versión mínima actual), Android 10 (API 29) y Android 15 (API 35) |
+| Emuladores | Android 5.0 (API 21, versión mínima), Android 11 (API 30) y Android 15 (API 35) |
 | Dispositivo físico | Al menos uno por integrante, con el APK de `distributions/` |
 | Preparación | Animaciones desactivadas: `adb shell settings put global window_animation_scale 0`, igual para `transition_animation_scale` y `animator_duration_scale` |
 
-> **Riesgo abierto:** el curso exige soporte desde Android L (API 21) y hoy `minSdk = 24`. Hasta que se baje `minSdk` no se puede probar en API 21–23.
+> **Riesgo cerrado:** `minSdk` bajó de 24 a 21 (commit `262a0db`), por lo que la app ya se puede instalar y probar desde Android L (API 21), como exige el curso.
 
-## 4. Herramientas y comandos
+## 9. Herramientas y comandos
 
 ```bash
 ./gradlew test                        # unitarias
@@ -76,7 +214,7 @@ Reportes: `app/build/reports/tests/testDebugUnitTest/index.html`, `app/build/rep
 
 La guía paso a paso está en [`docs/E2E-guia-rapida.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/docs/E2E-guia-rapida.md) y [`docs/E2E-testing-guide.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/docs/E2E-testing-guide.md).
 
-## 5. Criterios de entrada y salida
+## 10. Criterios de entrada y salida
 
 **Entrada:** la HU está mergeada en `develop`, el build compila y el backend responde en `/albums`.
 
@@ -84,20 +222,18 @@ La guía paso a paso está en [`docs/E2E-guia-rapida.md`](https://github.com/jho
 - 100 % de las pruebas automatizadas en verde (unitarias, UI y E2E).
 - Cada HU del sprint con al menos una prueba E2E Compose y un escenario Kraken.
 - 0 defectos críticos o altos abiertos; los demás quedan como issues con etiqueta `bug`.
-- El APK de `distributions/` se instala y abre en los emuladores del entorno.
+- El APK de `distributions/` se instala y abre en los emuladores del entorno, incluido Android 5.0 (API 21).
 
-## 6. Cronograma
+## 11. Gestión de datos de prueba
 
-| Semana | Actividad |
-|---|---|
-| S3 | Definir la estrategia; pruebas unitarias y de componente al desarrollar cada HU (en el mismo PR) |
-| S4 (lunes a jueves) | E2E Compose (backend real y errores) y Kraken de HU01, HU02 y HU03 |
-| S4 (viernes y sábado) | Ejecución completa en los 3 emuladores y en un dispositivo físico; registro de defectos |
-| S4 (domingo) | Reporte de resultados en esta página y release en `main` |
+- **Solo lectura:** las tres HU del sprint 1 solo leen datos; las E2E con backend real usan los datos semilla de BackVynils.
+- **Aserciones robustas:** se verifica que un elemento exista (no conteos, orden ni «el primero»), y los filtros se comprueban con «todos los ítems mostrados cumplen», para que las pruebas sigan en verde aunque el backend tenga más datos que la semilla.
+- **Sin resultados determinista:** la búsqueda vacía usa un texto que ningún álbum puede cumplir (`zzz-e2e-no-results`).
+- **Escenarios de error:** usan `FakeBackendRule` con respuestas fijas (`FakeBackendData`), sin depender del backend real.
+- **Antes de la corrida oficial:** dejar BackVynils en datos semilla con `docker-compose down -v` (el backend tiene `dropSchema: false`, y reiniciarlo no borra datos).
+- Detalle en [`docs/E2E-testing-guide.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/docs/E2E-testing-guide.md), sección «Datos de prueba y estado del backend».
 
-Cada responsable automatiza las pruebas de su HU. La ejecución completa y el reporte se reparten en la reunión del lunes.
-
-## 7. Casos E2E por HU
+## 12. Casos E2E por HU
 
 En la columna «Backend», **real** es BackVynils y **falso** es `FakeBackendRule`.
 
@@ -138,7 +274,7 @@ En la columna «Backend», **real** es BackVynils y **falso** es `FakeBackendRul
 
 > «Cada músico muestra su banda o "Sin banda"» se cubre con la prueba de componente `musiciansShowTheirBandOrNoBand` y con las unitarias de `GetArtistsUseCase`, porque depende de cómo estén armados los datos semilla.
 
-## 8. Inventario de pruebas
+## 13. Inventario de pruebas
 
 ### Unitarias (`app/src/test`) · 55 pruebas
 
@@ -180,14 +316,14 @@ En la columna «Backend», **real** es BackVynils y **falso** es `FakeBackendRul
 
 | ID | HU | Escenario | Archivo | Resultado |
 |---|---|---|---|---|
-| K-HU01-01 | HU01 | Buscar por intérprete, filtrar por género y limpiar | `HU01-catalogo-albumes.feature` | |
-| K-HU01-02 | HU01 | Abrir un álbum del catálogo y volver | `HU01-abrir-detalle-desde-catalogo.feature` | |
-| K-HU02-01 | HU02 | Abrir el detalle de un álbum y ver su información | `HU02-detalle-album.feature` | |
-| K-HU03-01 | HU03 | Ver los artistas y filtrarlos por tipo | `HU03-listado-artistas.feature` | |
+| K-HU01-01 | HU01 | Buscar por intérprete, filtrar por género y limpiar | `HU01-album-catalog.feature` | |
+| K-HU01-02 | HU01 | Abrir un álbum del catálogo y volver | `HU01-open-detail-from-catalog.feature` | |
+| K-HU02-01 | HU02 | Abrir el detalle de un álbum y ver su información | `HU02-album-detail.feature` | |
+| K-HU03-01 | HU03 | Ver los artistas y filtrarlos por tipo | `HU03-artist-list.feature` | |
 
 Las rutas de Kotlin son relativas a `com/dev/wine/music/app` dentro de `app/src/test` (unitarias) o `app/src/androidTest` (UI y E2E). La infraestructura compartida está en `e2e/FakeBackendRule`, `e2e/FakeBackendData`, `e2e/E2EMatchers`, `fakes/` y `util/MainDispatcherRule`.
 
-## 9. Resultados de ejecución
+## 14. Resultados de ejecución y defectos
 
 **Configuración de la ejecución**
 
@@ -250,4 +386,4 @@ Antes de la primera ejecución, Google Play Protect bloqueó la instalación de 
 | D-01 | Alta | E2E-HU01-06 a 08, E2E-HU02-05 a 07, E2E-HU03-04 y 05 | El `network_security_config.xml` generado solo permitía HTTP al dominio de `api.base.url`. Android bloqueaba el backend falso en `localhost` (`CLEARTEXT communication to localhost not permitted`). | `app/build.gradle.kts`: el build debug también permite `localhost`; release no cambia. |
 | D-02 | Media | E2E-HU01-07, E2E-HU03-04 | En MockWebServer 4.12, `SocketPolicy.DISCONNECT_AT_START` se ignora cuando responde un `Dispatcher` propio: el servidor enviaba un 200 vacío y la app mostraba «Algo salió mal» en vez de «No hay conexión». | `FakeBackendRule.respondNetworkError` usa `DISCONNECT_AFTER_REQUEST`. |
 
-
+**Pendiente para el cierre de la iteración:** con `minSdk 21`, volver a ejecutar la suite instrumentada y Kraken en un emulador Android 5.0 (API 21) con el APK nuevo y agregar la fila a la tabla de resultados. Los defectos D-01 y D-02 se registran como issues con etiqueta `bug`.

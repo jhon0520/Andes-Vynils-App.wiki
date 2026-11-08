@@ -1,6 +1,6 @@
 # SP01 · Diseño arquitectónico
 
-Diseño de **Wine Music (Vinilos)** para las historias del sprint 1: [HU01 Catálogo de álbumes](HU01-‐-Consultar-catálogo-de-álbumes), [HU02 Detalle de un álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum) y [HU03 Listado de artistas](HU03-‐-Consultar-el-listado-de-artistas). Describe el código de la rama `develop` al cierre del sprint.
+Diseño de **Wine Music (Vinilos)** para las historias del sprint 1: [HU01 Catálogo de álbumes](HU01-‐-Consultar-catálogo-de-álbumes), [HU02 Detalle de un álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum) y [HU03 Listado de artistas](HU03-‐-Consultar-el-listado-de-artistas). Describe el código de la rama `develop` al cierre del sprint. Los diagramas están en inglés, igual que el código; los de componentes y paquetes usan notación UML 2.5.
 
 La app es nativa para Android, en Kotlin con Jetpack Compose, y consume la API REST **BackVynils**. Sigue los patrones **MVVM**, **Repository** y **Service Adapter**, con una capa de casos de uso en el dominio (Clean Architecture). Hilt inyecta cada dependencia por constructor.
 
@@ -15,87 +15,86 @@ La app es nativa para Android, en Kotlin con Jetpack Compose, y consume la API R
 
 ---
 
-## Diagrama de componentes
+## Diagrama de componentes (UML)
 
-Cada capa llama solo a la de abajo: las pantallas nunca tocan la red y el dominio no conoce Android ni Retrofit.
+![Vinilos – UML Component Diagram](images/component-diagram.png)
 
-```mermaid
-flowchart TB
-    subgraph APP["App Android · Kotlin + Jetpack Compose"]
-        UI["Pantallas Compose<br/>AlbumListScreen · AlbumDetailScreen · ArtistListScreen"]
-        VM["ViewModels (@HiltViewModel)<br/>StateFlow&lt;UiState&gt; · búsqueda y filtros en memoria"]
-        UC["Casos de uso<br/>GetAlbumsUseCase · GetAlbumDetailUseCase · GetArtistsUseCase"]
-        REPO["Repositories<br/>AlbumRepository · ArtistRepository · CollectorRepository"]
-        API["Service Adapter (Retrofit)<br/>AlbumApi · ArtistApi · CollectorApi<br/>safeApiCall · DTO y mappers"]
-        HILT["Hilt<br/>NetworkModule · ApiConfigModule · RepositoryModule"]
-        NAV["Navigation Compose<br/>WineMusicNavHost · rutas tipadas"]
-    end
-    subgraph BACK["BackVynils · NestJS"]
-        REST["API REST<br/>/albums · /albums/{id} · /musicians · /bands · /collectors"]
-        DB[("PostgreSQL")]
-    end
+> Diagrama en PlantUML: la fuente editable está en `uml/component-diagram.puml` y la imagen en `images/` de este repositorio de la wiki.
 
-    NAV -- "muestra" --> UI
-    UI -- "observa uiState" --> VM
-    VM -- "invoca (corrutinas)" --> UC
-    UC -- "depende de la interfaz" --> REPO
-    REPO -- "suspend" --> API
-    API -- "HTTP + JSON" --> REST
-    REST --> DB
-    HILT -. "inyecta" .-> VM
-    HILT -. "inyecta" .-> REPO
-    HILT -. "inyecta" .-> API
-```
+**Notación UML 2.5 usada**
 
-**Dominio de la API.** La URL del backend se define una sola vez en `api.base.url` de `gradle.properties`; cada integrante puede sobrescribirla en su `local.properties`. Gradle la convierte en `BuildConfig.API_BASE_URL` y genera `network_security_config.xml` para permitir HTTP solo a ese dominio. `ApiConfigModule` la entrega a Retrofit con el calificador `@ApiBaseUrl`.
+| Elemento | Símbolo | Significado en el diagrama |
+|---|---|---|
+| Nodo `«device»` / `«executionEnvironment»` | Caja 3D | Dónde se despliega cada componente: el teléfono Android (API 21+) y el servidor de BackVynils. |
+| Componente | Rectángulo con el icono de componente | Unidad reemplazable de la app que encapsula su implementación (p. ej. *Repositories*). |
+| Interfaz provista | Círculo ("lollipop") unido al componente | Servicio que el componente ofrece a otros (p. ej. *Repositories* provee `AlbumRepository`, `ArtistRepository`, `CollectorRepository`). |
+| Interfaz requerida | Semicírculo ("socket") | Servicio que el componente necesita. Cuando socket y lollipop se encuentran, es un **conector de ensamble**. |
+| Dependencia `«inject»` | Flecha punteada | Hilt crea la instancia y la entrega al componente que la usa. |
+| Dependencia `«use»` | Flecha continua | Un componente invoca a otro sin una interfaz explícita (arranque y navegación). |
 
-| Entorno | `api.base.url` |
-|---|---|
-| Por defecto (APK de `distributions/`) | `https://backvynils-q6yc.onrender.com/` |
-| Emulador con backend local | `http://10.0.2.2:3000/` |
+**Cómo se lee**
 
----
+1. `MainActivity` arranca la app y usa *Navigation* (`MainScreen` + `WineMusicNavHost`), que decide qué *Compose Screen* mostrar.
+2. Cada pantalla **requiere** la interfaz `StateFlow<UiState<T>>` + funciones de evento, que **proveen** los *ViewModels*. La pantalla solo observa estado y envía eventos; no conoce la red.
+3. Los *ViewModels* requieren `invoke()` de los *Use Cases*, y los casos de uso requieren las interfaces de repositorio del dominio. Esa interfaz es el punto de cambio: en el sprint 2 se puede poner una caché detrás sin tocar pantallas ni ViewModels.
+4. *Repositories* requiere las llamadas `suspend` del **Service Adapter** (interfaces Retrofit `AlbumApi`, `ArtistApi`, `CollectorApi`). Además envuelve cada llamada con `safeApiCall`, que traduce errores HTTP/red a `AppError`.
+5. El *Service Adapter* usa el *HTTP Client* (OkHttp + kotlinx.serialization), que es el único componente que sale del dispositivo: consume la interfaz REST/JSON de **BackVynils** (NestJS + PostgreSQL).
+6. Las pantallas requieren `AsyncImage` del *Image Loader* (Coil), que descarga portadas y fotos desde los servidores de imágenes con caché en memoria y disco.
+7. El *DI Container* (Hilt) construye la cadena: `ApiConfigModule` entrega la URL base (`BuildConfig.API_BASE_URL`), `NetworkModule` crea OkHttp, Retrofit y las APIs, y `RepositoryModule` enlaza cada interfaz de repositorio con su implementación. Las pruebas E2E de errores reemplazan solo `ApiConfigModule` para apuntar a un backend falso.
 
-## Diagrama de paquetes
+| Componente | Interfaz que provee | Interfaz que requiere |
+|---|---|---|
+| Compose Screens | Lo que ve el usuario | `StateFlow<UiState<T>>`, `AsyncImage` |
+| ViewModels | `StateFlow<UiState<T>>` + `loadAlbums()`, `onQueryChange()`, `onGenreSelect()`… | `invoke()` de los casos de uso |
+| Use Cases | `operator fun invoke()` | `AlbumRepository`, `ArtistRepository`, `CollectorRepository` |
+| Repositories | `getAlbums()`, `getAlbum(id)`, `getArtists()`, `getCollectors()` | Llamadas `suspend` del Service Adapter |
+| Service Adapter | Una función `suspend` por endpoint (`GET /albums`, `/albums/{id}`, `/musicians`, `/bands`, `/collectors`) | `Call.Factory` (OkHttp) |
+| HTTP Client | `Call.Factory` | REST/JSON de BackVynils |
+| Image Loader | `AsyncImage` | HTTPS de los servidores de imágenes |
 
-`domain` no depende de nadie; `ui` y `data` dependen de `domain`, nunca al revés. Solo `data` y `di` importan Retrofit, y ninguna pantalla importa `data`.
+## Diagrama de paquetes (UML)
 
-```mermaid
-flowchart LR
-    subgraph ROOT["com.dev.wine.music.app"]
-        direction TB
-        RAIZ["(raíz)<br/>MainActivity · WineMusicApp"]
-        subgraph UIP["ui"]
-            U1["album.list<br/>AlbumListScreen · AlbumListViewModel · AlbumCatalog"]
-            U2["album.detail<br/>AlbumDetailScreen · AlbumDetailViewModel"]
-            U3["artist<br/>ArtistListScreen · ArtistListViewModel · ArtistCatalog"]
-            U6["collector (base HU05)<br/>CollectorListScreen · CollectorListViewModel"]
-            U4["common · components<br/>UiState · ErrorType · AlbumCard · AlbumGenreLabel · StateViews"]
-            U5["navigation · theme<br/>Routes · TopLevelDestination · WineMusicNavHost · MainScreen"]
-        end
-        subgraph DOM["domain"]
-            D1["model<br/>Album · Track · NumberedTrack · Comment · AlbumGenre<br/>Artist · ArtistType · Collector · AppError"]
-            D2["repository<br/>AlbumRepository · ArtistRepository · CollectorRepository"]
-            D3["usecase<br/>GetAlbumsUseCase · GetAlbumDetailUseCase<br/>GetArtistsUseCase · GetCollectorsUseCase"]
-        end
-        subgraph DAT["data"]
-            A0["remote<br/>safeApiCall"]
-            A1["remote.api<br/>AlbumApi · ArtistApi · CollectorApi"]
-            A2["remote.dto<br/>AlbumDto · TrackDto · CommentDto · PerformerDto · CollectorDto"]
-            A3["mapper<br/>AlbumMapper · ArtistMapper · CollectorMapper"]
-            A4["repository<br/>AlbumRepositoryImpl · ArtistRepositoryImpl · CollectorRepositoryImpl"]
-        end
-        subgraph DI["di"]
-            I1["NetworkModule · ApiConfigModule · RepositoryModule"]
-        end
-    end
+![Vinilos – UML Package Diagram](images/package-diagram.png)
 
-    RAIZ --> UIP
-    UIP -- "usa casos de uso y modelos" --> DOM
-    DAT -- "implementa interfaces" --> DOM
-    DI -- "provee" --> DAT
-    DI -- "une interfaz con implementación" --> DOM
-```
+> Diagrama en PlantUML: la fuente editable está en `uml/package-diagram.puml` y la imagen en `images/` de este repositorio de la wiki.
+
+**Notación UML 2.5 usada**
+
+| Elemento | Símbolo | Significado |
+|---|---|---|
+| Paquete | Carpeta con pestaña | Paquete Kotlin real del código (`com.dev.wine.music.app.<nombre>`). Los paquetes anidados se dibujan dentro de su paquete padre. |
+| Dependencia `«import»` | Flecha punteada con estereotipo | Las clases del paquete origen importan elementos públicos del paquete destino. |
+| Dependencia `«access»` | Flecha punteada con estereotipo | Uso de una librería externa sin reexportarla. |
+
+**Cómo se lee**
+
+- Paquete raíz `com.dev.wine.music.app`: `MainActivity` y `WineMusicApp` (`@HiltAndroidApp`) importan `ui.navigation` y `ui.theme`.
+- **`ui`** (presentación): un subpaquete por HU (`ui.album.list` → HU01, `ui.album.detail` → HU02, `ui.artist` → HU03 y `ui.collector`, base de HU05 para el sprint 2), más `ui.navigation` (rutas tipadas y barra inferior), `ui.common` (`UiState`, `ErrorType`), `ui.components` (tarjetas y vistas de carga/error/vacío) y `ui.theme`. `ui` importa solo `domain.usecase` y `domain.model`; **nunca importa `data`**.
+- **`domain`**: Kotlin puro. `usecase` importa `repository` (interfaces) y `model`. No depende de Android, Retrofit ni Compose.
+- **`data`**: `data.repository` implementa las interfaces de `domain.repository`, usa `data.remote.api` (Service Adapter Retrofit) y `data.mapper` para convertir `data.remote.dto` en `domain.model`.
+- **`di`**: único paquete que conoce a la vez `data` y `domain`; con Hilt conecta cada interfaz con su implementación.
+- **Regla de dependencias**: todas las flechas internas apuntan hacia `domain`, por lo que no hay ciclos y cada capa se puede probar con dobles (fakes) de la capa inferior.
+
+| Paquete | Clases | Responsabilidad |
+|---|---|---|
+| *(raíz)* | `WineMusicApp`, `MainActivity` | Arranque de Hilt, splash y contenido Compose |
+| `ui.album.list` | `AlbumListScreen`, `AlbumListContent`, `AlbumListViewModel`, `AlbumCatalog` | HU01: catálogo con búsqueda y filtro por género |
+| `ui.album.detail` | `AlbumDetailScreen`, `AlbumDetailContent`, `AlbumDetailViewModel` | HU02: detalle de álbum |
+| `ui.artist` | `ArtistListScreen`, `ArtistListContent`, `ArtistListViewModel` | HU03: listado de artistas |
+| `ui.collector` | `CollectorListScreen`, `CollectorListContent`, `CollectorListViewModel` | Pestaña Coleccionistas, base de HU05 (sprint 2) |
+| `ui.navigation` | `MainScreen`, `WineMusicNavHost`, `Routes`, `TopLevelDestination` | Barra inferior, grafo y rutas tipadas |
+| `ui.common` | `UiState`, `ErrorType`, `toUiError()` | Estados Loading / Success / Error y tipo de error |
+| `ui.components` | `AlbumCard`, `LoadingView`, `ErrorView`, `EmptyView`, `NoResultsView`, `AlbumGenre.labelRes()` | Componentes reutilizables |
+| `ui.theme` | `WineMusicAppTheme`, colores, tipografía | Sistema de diseño |
+| `domain.model` | `Album`, `Track`, `NumberedTrack`, `Comment`, `AlbumGenre`, `Artist`, `ArtistType`, `Collector`, `AppError` | Entidades y errores del negocio |
+| `domain.repository` | `AlbumRepository`, `ArtistRepository`, `CollectorRepository` | Contratos de acceso a datos |
+| `domain.usecase` | `GetAlbumsUseCase`, `GetAlbumDetailUseCase`, `GetArtistsUseCase`, `GetCollectorsUseCase` | Acciones de negocio |
+| `data.remote` | `safeApiCall` | Traduce excepciones HTTP/red a `AppError` |
+| `data.remote.api` | `AlbumApi`, `ArtistApi`, `CollectorApi` | Service Adapter (Retrofit) |
+| `data.remote.dto` | `AlbumDto`, `TrackDto`, `PerformerDto`, `CommentDto`, `CollectorDto` | Forma del JSON del backend |
+| `data.mapper` | `AlbumDto.toDomain()`, `PerformerDto.toDomain()`, `CollectorDto.toDomain()` | DTO → modelo de dominio |
+| `data.repository` | `AlbumRepositoryImpl`, `ArtistRepositoryImpl`, `CollectorRepositoryImpl` | Implementación de los contratos |
+| `di` | `ApiConfigModule`, `NetworkModule`, `RepositoryModule` | Grafo de dependencias de Hilt |
 
 ---
 
@@ -210,17 +209,17 @@ classDiagram
         Server(message)
     }
     class safeApiCall {
-        <<función>>
+        <<function>>
         +safeApiCall(block) T
     }
     class ErrorView {
         <<Composable>>
         +ErrorView(onRetry, type)
     }
-    safeApiCall ..> AppError : lanza
+    safeApiCall ..> AppError : throws
     UiState ..> ErrorType
     AppError ..> ErrorType : toUiError()
-    ErrorView ..> ErrorType : elige mensaje
+    ErrorView ..> ErrorType : picks message
 ```
 
 | Fallo | `safeApiCall` lanza | `ErrorType` | Lo que ve el usuario |
@@ -307,7 +306,7 @@ classDiagram
     AlbumDetailViewModel ..> GetAlbumDetailUseCase
     GetAlbumsUseCase ..> AlbumRepository
     GetAlbumDetailUseCase ..> AlbumRepository
-    GetAlbumDetailUseCase ..> CollectorRepository : autores de las reseñas
+    GetAlbumDetailUseCase ..> CollectorRepository : review authors
     AlbumRepositoryImpl ..|> AlbumRepository
     CollectorRepositoryImpl ..|> CollectorRepository
     AlbumRepositoryImpl ..> AlbumApi : safeApiCall
@@ -364,7 +363,7 @@ classDiagram
     AlbumDto *-- TrackDto
     AlbumDto *-- CommentDto
     AlbumDto *-- PerformerDto
-    CollectorDto *-- CommentDto : mismos ids que en el álbum
+    CollectorDto *-- CommentDto : same ids as in the album
 ```
 
 **Cómo se arma el detalle**
@@ -463,9 +462,9 @@ classDiagram
     ArtistListScreen ..> ArtistListViewModel : collectAsStateWithLifecycle
     ArtistListViewModel ..> ArtistCatalog : emite
     ArtistListViewModel ..> GetArtistsUseCase
-    GetArtistsUseCase ..> ArtistRepository : asigna la banda de cada músico
+    GetArtistsUseCase ..> ArtistRepository : assigns each musician's band
     ArtistRepositoryImpl ..|> ArtistRepository
-    ArtistRepositoryImpl ..> ArtistApi : músicos y bandas en paralelo (async)
+    ArtistRepositoryImpl ..> ArtistApi : musicians and bands in parallel (async)
     ArtistRepositoryImpl ..> ArtistMapper : safeApiCall
     ArtistApi ..> PerformerDto
     ArtistMapper ..> PerformerDto
@@ -501,12 +500,12 @@ La barra inferior (`TopLevelDestination`) tiene tres pestañas. Las rutas son ob
 
 ```mermaid
 flowchart LR
-    START(("Inicio")) --> A["AlbumsRoute<br/>HU01 Catálogo"]
-    A -- "toca un álbum" --> D["AlbumDetailRoute(albumId)<br/>HU02 Detalle"]
-    D -- "Volver (popBackStack)" --> A
-    A <-- "barra inferior" --> R["ArtistsRoute<br/>HU03 Artistas"]
-    R <-- "barra inferior" --> C["CollectorsRoute<br/>base HU05"]
-    A <-- "barra inferior" --> C
+    START(("Start")) --> A["AlbumsRoute<br/>HU01 Catalog"]
+    A -- "taps an album" --> D["AlbumDetailRoute(albumId)<br/>HU02 Detail"]
+    D -- "Back (popBackStack)" --> A
+    A <-- "bottom bar" --> R["ArtistsRoute<br/>HU03 Artists"]
+    R <-- "bottom bar" --> C["CollectorsRoute<br/>HU05 base"]
+    A <-- "bottom bar" --> C
 ```
 
 Abrir el detalle de un artista desde HU02 o HU03 queda para HU04 (sprint 2).
@@ -521,7 +520,7 @@ La búsqueda y el filtro por género trabajan sobre la lista ya cargada: escribi
 
 ```mermaid
 sequenceDiagram
-    actor U as Usuario
+    actor U as User
     participant S as AlbumListScreen
     participant VM as AlbumListViewModel
     participant UC as GetAlbumsUseCase
@@ -529,21 +528,21 @@ sequenceDiagram
     participant A as AlbumApi
     participant B as BackVynils
 
-    U->>S: abre la app
+    U->>S: opens the app
     S->>VM: hiltViewModel() · init
     VM-->>S: UiState.Loading
-    VM->>UC: invoke() en viewModelScope
+    VM->>UC: invoke() in viewModelScope
     UC->>R: getAlbums()
     R->>A: safeApiCall { getAlbums() }
     A->>B: GET /albums
     B-->>A: 200 · JSON
     A-->>R: List<AlbumDto>
     R-->>UC: List<Album> (toDomain)
-    UC-->>VM: ordenada por nombre
+    UC-->>VM: sorted by name
     VM-->>S: UiState.Success(AlbumCatalog)
-    U->>S: escribe "ruben" y elige «Salsa»
+    U->>S: types "ruben" and picks "Salsa"
     S->>VM: onQueryChange · onGenreSelect
-    VM-->>S: AlbumCatalog filtrado (sin tildes ni mayúsculas, sin llamar a la API)
+    VM-->>S: filtered AlbumCatalog (accent and case insensitive, no API call)
 ```
 
 ### HU02 · Detalle con autores de las reseñas
@@ -559,19 +558,19 @@ sequenceDiagram
     participant B as BackVynils
 
     VM->>UC: invoke(albumId)
-    par en paralelo (async)
+    par in parallel (async)
         UC->>AR: getAlbum(albumId)
         AR->>B: GET /albums/{id}
-        B-->>AR: 200 · álbum con tracks y comments
+        B-->>AR: 200 · album with tracks and comments
     and
         UC->>CR: getCollectors()
         CR->>B: GET /collectors
-        B-->>CR: 200 · cada coleccionista con sus comments
+        B-->>CR: 200 · each collector with their comments
     end
-    UC->>UC: une autor por id de comentario
-    UC-->>VM: Album con reseñas y autor
+    UC->>UC: joins author by comment id
+    UC-->>VM: Album with reviews and authors
     VM-->>VM: UiState.Success(album)
-    Note over VM,B: Si GET /albums/{id} responde 404 → AppError.NotFound → ErrorType.NOT_FOUND (pantalla «no encontrado»)
+    Note over VM,B: If GET /albums/{id} returns 404 → AppError.NotFound → ErrorType.NOT_FOUND ("not found" screen)
 ```
 
 ### HU03 · Listado de artistas y filtro por tipo
@@ -580,7 +579,7 @@ Músicos y bandas se piden en paralelo. La banda de cada músico se deduce de lo
 
 ```mermaid
 sequenceDiagram
-    actor U as Usuario
+    actor U as User
     participant S as ArtistListScreen
     participant VM as ArtistListViewModel
     participant UC as GetArtistsUseCase
@@ -588,28 +587,28 @@ sequenceDiagram
     participant A as ArtistApi
     participant B as BackVynils
 
-    U->>S: toca la pestaña Artistas
+    U->>S: taps the Artists tab
     S->>VM: hiltViewModel() · init
     VM-->>S: UiState.Loading
-    VM->>UC: invoke() en viewModelScope
+    VM->>UC: invoke() in viewModelScope
     UC->>R: getArtists()
-    par en paralelo (async, dentro de safeApiCall)
+    par in parallel (async, inside safeApiCall)
         R->>A: getMusicians()
         A->>B: GET /musicians
-        B-->>A: 200 · músicos con birthDate
+        B-->>A: 200 · musicians with birthDate
     and
         R->>A: getBands()
         A->>B: GET /bands
-        B-->>A: 200 · bandas con creationDate y musicians
+        B-->>A: 200 · bands with creationDate and musicians
     end
-    R-->>UC: List<Artist> (MUSICIAN + BAND, con memberIds)
-    UC->>UC: bandName de cada músico según memberIds · orden por nombre
+    R-->>UC: List<Artist> (MUSICIAN + BAND, with memberIds)
+    UC->>UC: bandName of each musician from memberIds · sort by name
     UC-->>VM: List<Artist>
     VM-->>S: UiState.Success(ArtistCatalog)
-    U->>S: elige «Bandas»
+    U->>S: picks "Bands"
     S->>VM: onTypeSelect(BAND)
-    VM-->>S: ArtistCatalog solo con bandas (sin llamar a la API)
-    Note over R,B: Si /musicians o /bands falla, se cancela la otra petición → AppError → UiState.Error con «Reintentar»
+    VM-->>S: ArtistCatalog with bands only (no API call)
+    Note over R,B: If /musicians or /bands fails, the other request is cancelled → AppError → UiState.Error with "Retry"
 ```
 
 ---

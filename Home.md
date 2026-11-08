@@ -24,7 +24,14 @@ Utilizaremos metodología Scrum y llevaremos comunicación continua por medio de
 
 ## Actas por Semana
 
-Se adjunta documento con acta y evidencias de reunión del equipo [Documento](https://docs.google.com/document/d/18FE3xbBaMrto_UNlFDcZVraxfUT13bbsTulDw_RbJc0/edit?usp=sharing).
+| Etapa | Semana | Acta | Retrospectiva |
+|---|---|---|---|
+| Inception | 1 | [Acta semana 1](Inception-Acta-Semana-1) | |
+| Inception | 2 | [Acta semana 2](Inception-Acta-Semana-2) | |
+| SP01 | 3 | [Acta semana 3](SP01-Acta-Semana-3) | [Retrospectiva del inception](Inception) |
+| SP01 | 4 | [Acta semana 4](SP01-Acta-Semana-4) | [Retrospectiva del sprint 1](SP01-Retrospectiva) |
+
+Las evidencias (capturas de cada reunión) están en el [documento de actas del equipo](https://docs.google.com/document/d/18FE3xbBaMrto_UNlFDcZVraxfUT13bbsTulDw_RbJc0/edit?usp=sharing).
 
 ## Diseño de mockups de Wine Music App
 

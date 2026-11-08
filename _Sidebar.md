@@ -3,10 +3,18 @@
 ## Backlog
 * [Dashboard](https://github.com/users/jhon0520/projects/1)
 
+## Inception
+
+* [Retrospectiva del inception](Inception)
+* Actas de reunión: [Semana 1](Inception-Acta-Semana-1) · [Semana 2](Inception-Acta-Semana-2)
+
 ## SP01:
 
 * [Diseño arquitectónico](SP01-Arquitectura)
 * [Estrategia de pruebas](SP01-Estrategia-de-pruebas)
+* [Resultados de pruebas](SP01-Estrategia-de-pruebas#14-resultados-de-ejecución-y-defectos)
+* Actas de reunión: [Semana 3](SP01-Acta-Semana-3) · [Semana 4](SP01-Acta-Semana-4)
+* [Retrospectiva del sprint 1](SP01-Retrospectiva)
 
 <details>
 <summary>HU's</summary>
