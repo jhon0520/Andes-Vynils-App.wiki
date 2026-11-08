@@ -19,6 +19,8 @@
 
 ## SP02:
 
+* [Micro-optimizaciones](SP02-Micro-optimizaciones)
+
 >
 <details>
 <summary>HU's</summary>
