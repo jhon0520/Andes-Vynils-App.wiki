@@ -302,9 +302,11 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 
 | Elemento | Valor |
 |---|---|
-| Rama | `feature/sp2-desempeno` (commit `a32ee70`): dispatchers, caché, micro-optimizaciones y la corrección D-04 |
+| Rama | `feature/sp2-desempeno` (commits `a32ee70` y `befd3ac`): dispatchers, caché, micro-optimizaciones y las correcciones D-04 y D-05 |
+| APK para Kraken | `distributions/app-debug.apk`, compilado el 14/11/2026 desde esa rama |
 | Backend real | BackVynils local en Docker con datos semilla, expuesto al teléfono con `adb reverse tcp:3000 tcp:3000` (`api.base.url=http://localhost:3000/`) |
 | Backend falso | `FakeBackendRule` (MockWebServer) en `localhost` del dispositivo |
+| Kraken | Node + `kraken-node` y Appium; `adb` y `aapt` en el `PATH` (`ANDROID_HOME/platform-tools` y `build-tools`) |
 
 **Resultados**
 
@@ -313,7 +315,7 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | 14/11/2026 | JVM local (macOS) | — | Unitarias | 91 | 91 | 0 | `app/build/reports/tests/testDebugUnitTest/index.html` |
 | 14/11/2026 | JVM local (macOS) | — | Lint (configuración estricta) | — | 0 errores | — | `app/build/reports/lint-results-debug.html` (68 advertencias: versiones nuevas de dependencias e ícono monocromo) |
 | 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | UI de componente + E2E Compose | 70 | 70 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
-| _TODO_ | _TODO_ | | Kraken | 7 | | | `e2e/kraken/reports/` |
+| 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | Kraken | 7 escenarios (93 pasos) | 7 | 0 | `e2e/kraken/reports/<id>/index.html` (un reporte por escenario) |
 | _TODO_ | 3 dispositivos físicos | | Perfilamiento | | | | [SP02 · Perfilamiento](SP02‐Perfilamiento) |
 
 El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrumentadas, `ExampleInstrumentedTest`.
@@ -336,6 +338,18 @@ El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrument
 | `OnboardingCollectorErrorE2ETest` | E2E · backend falso | 3 / 3 |
 | `ExampleInstrumentedTest` | Plantilla | 1 / 1 |
 
+**Detalle de Kraken (LGN-NX3, API 35, APK de `distributions/`)**
+
+| ID | Escenario | Pasos | Duración | Resultado |
+|---|---|---:|---:|---|
+| K-HU01-01 | Buscar por intérprete, filtrar por género y limpiar | 22 | 43 s | Pasó |
+| K-HU01-02 | Abrir un álbum del catálogo y volver | 9 | 25 s | Pasó |
+| K-HU02-01 | Abrir el detalle de un álbum y ver su información | 11 | 30 s | Pasó |
+| K-HU02-02 | Abrir el detalle como coleccionista y ver «Agregar track» | 12 | 27 s | Pasó |
+| K-HU03-01 | Ver los artistas y filtrarlos por tipo | 18 | 36 s | Pasó |
+| K-ONB-01 | Entrar como visitante y llegar al catálogo | 7 | 25 s | Pasó |
+| K-ONB-02 | Buscar mi perfil de coleccionista, seleccionarlo y continuar | 14 | 29 s | Pasó |
+
 **Historial de ejecuciones del 14/11/2026 (LGN-NX3)**
 
 | # | Resultado | Qué pasó |
@@ -344,6 +358,8 @@ El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrument
 | 2 | 60 / 70 | Con `adb reverse`, 10 E2E de HU01 y HU02 no encontraron el álbum «Buscando América Prueba» (defecto D-04) |
 | 3 | 11 / 11 | Solo las clases afectadas, después de corregir D-04 |
 | 4 | **70 / 70** | Suite completa en verde |
+| 5 | Kraken 0 / 1 (detenida) | La app mostró «No hay conexión»: Appium reinició el servidor de adb y se perdió `adb reverse` (defecto D-05) |
+| 6 | **Kraken 7 / 7** | Con la corrección de D-05, los 7 escenarios en verde |
 
 La regresión del sprint 1 (HU01–HU03) sigue en verde después de los cambios de desempeño (dispatchers, caché y micro-optimizaciones). Las E2E con backend falso recorren ese mismo código y pasaron en todas las ejecuciones.
 
@@ -353,4 +369,5 @@ La regresión del sprint 1 (HU01–HU03) sigue en verde después de los cambios 
 |---|---|---|---|---|---|
 | D-03 | Media | — | Algunas portadas e imágenes de artistas no cargan | — | Abierto: [#30](https://github.com/jhon0520/Andes-Vynils-App/issues/30) |
 | D-04 | Alta | E2E-HU01-01 a 05, E2E-HU02-01 a 04 y 08; K-HU01-01, K-HU01-02, K-HU02-01 y K-HU02-02 | Las pruebas buscaban el álbum de referencia por el nombre «Buscando América Prueba», que solo existe en algunos backends compartidos; en BackVynils con datos semilla (`sql/data.sql`) el álbum 100 se llama «Buscando América». | Commit `a32ee70`: Compose y Kraken ubican el álbum por su id (`album_item_100`); nuevo paso de Kraken para hacer scroll a un id. | Corregido · _TODO: crear el issue `bug` y cerrarlo con el PR_ |
+| D-05 | Media | K-HU01-01 (y cualquier escenario de Kraken con backend local) | Con BackVynils en el computador y el teléfono por USB, Appium reiniciaba el servidor de adb al arrancar y se perdía `adb reverse`; la app mostraba «No hay conexión». | Commit `befd3ac`: el hook `Before` de Kraken vuelve a ejecutar `adb reverse` cuando `api.base.url` apunta a `localhost`. | Corregido · _TODO: crear el issue `bug` y cerrarlo con el PR_ |
 | _TODO_ | | | | | |
