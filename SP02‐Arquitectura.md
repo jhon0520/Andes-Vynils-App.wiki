@@ -2,7 +2,9 @@
 
 Cambios de arquitectura de **Wine Music (Vinilos)** en el sprint 2. La arquitectura base (MVVM + Repository + Service Adapter con casos de uso, Hilt y Compose) es la misma del [diseño del sprint 1](SP01-Arquitectura); aquí se describe lo que se agrega sobre ella. Los diagramas están en inglés, igual que el código; los de componentes y paquetes usan notación UML 2.5, y lo nuevo del sprint aparece **resaltado en durazno** con el estereotipo `«new»`.
 
-**Novedad del sprint: selección de perfil (onboarding).** No es una HU del backlog (HU01–HU08), sino un habilitador transversal: las HU de coleccionista (crear álbum, agregar tracks, comentar, favoritos) necesitan saber quién usa la app. Entre el splash y el catálogo, la app pregunta «¿Cómo quieres ingresar?»:
+**Novedades del sprint:** la selección de perfil (onboarding) y las prácticas de desempeño (dispatchers, caché y micro-optimizaciones; ver [Desempeño](#desempeño-anr-memoria-y-micro-optimizaciones)).
+
+**Selección de perfil (onboarding).** No es una HU del backlog (HU01–HU08), sino un habilitador transversal: las HU de coleccionista (crear álbum, agregar tracks, comentar, favoritos) necesitan saber quién usa la app. Entre el splash y el catálogo, la app pregunta «¿Cómo quieres ingresar?»:
 
 - **Visitante** entra directo al catálogo de álbumes.
 - **Coleccionista** pasa por «¿Quién eres?», escoge su perfil de la lista de `GET /collectors` (con búsqueda por nombre o correo) y continúa.
@@ -28,7 +30,7 @@ Cambios de arquitectura de **Wine Music (Vinilos)** en el sprint 2. La arquitect
 
 > Diagrama en PlantUML: la fuente editable está en `uml/component-diagram-sp02.puml` y la imagen en `images/` de este repositorio de la wiki. El del sprint 1 se conserva sin cambios en `uml/component-diagram.puml`.
 
-La notación es la misma del sprint 1 (nodos, componentes, interfaces provistas como «lollipop» y requeridas como «socket», dependencias `«use»` e `«inject»`).
+Es una **vista de componentes pura**: solo componentes, interfaces provistas («lollipop») y requeridas («socket») y dependencias `«use»` e `«inject»`. A diferencia de la versión anterior, **no tiene nodos** (dispositivo, servidor, nube), porque esos elementos son de un diagrama de despliegue. El backend y los servidores de imágenes aparecen como componentes externos (`«external»`) que proveen las interfaces REST y HTTPS.
 
 **Qué cambia respecto al sprint 1**
 
@@ -38,6 +40,9 @@ La notación es la misma del sprint 1 (nodos, componentes, interfaces provistas 
 4. **Session Store** (`InMemorySessionRepository`, `@Singleton`) provee `SessionRepository`. Guarda la sesión en un `StateFlow<UserSession?>` y vive lo que vive el proceso. No sale del dispositivo ni usa la red.
 5. El *DI Container* suma `SessionModule`, que enlaza `SessionRepository` con `InMemorySessionRepository`. Está en un módulo propio para poder reemplazarlo en pruebas.
 6. La lista de «¿Quién eres?» viaja por el mismo camino que la pestaña Coleccionistas: `GetCollectorsUseCase` → `CollectorRepository` → `CollectorApi` → `GET /collectors`.
+7. **Repository Cache** (`RepositoryCache`, `@Singleton`) provee las listas y los detalles ya cargados. Los *Repositories* la consultan antes de usar el *Service Adapter*.
+8. **Coroutine Dispatchers** proveen `CoroutineDispatcher` (`@IoDispatcher`, `@DefaultDispatcher`). Los requieren los *Repositories* (red, parseo y mapeo en IO) y los *Use Cases* (orden y cruces en Default). Los entrega el *DI Container* con el nuevo `DispatchersModule`.
+9. El *Image Loader* (Coil) queda configurado en `WineMusicApp` con caché de memoria y de disco acotadas y decodificación RGB_565.
 
 | Componente nuevo o cambiado | Interfaz que provee | Interfaz que requiere |
 |---|---|---|
@@ -45,7 +50,10 @@ La notación es la misma del sprint 1 (nodos, componentes, interfaces provistas 
 | ViewModels | + `onVisitorSelect()`, `onQueryChange()`, `onCollectorSelect()`, `onContinue()`, `session` | `invoke()` de los casos de uso |
 | Use Cases | + `ObserveSessionUseCase`, `SelectVisitorUseCase`, `SelectCollectorUseCase` | + `SessionRepository` |
 | Session Store | `SessionRepository`: `session`, `selectVisitor()`, `selectCollector()`, `clear()` | — |
-| DI Container | + `SessionModule` | — |
+| Repository Cache | Listas y detalles en caché (`albums`, `albumDetails`, `artists`, `collectors`, `clear()`, `invalidateAlbums()`) | — |
+| Coroutine Dispatchers | `CoroutineDispatcher` (`@IoDispatcher`, `@DefaultDispatcher`) | — |
+| Repositories | (sin cambios) | + caché, + `@IoDispatcher` |
+| DI Container | + `SessionModule`, + `DispatchersModule` | — |
 
 ## Diagrama de paquetes (UML)
 
@@ -57,6 +65,7 @@ La notación es la misma del sprint 1 (nodos, componentes, interfaces provistas 
 
 - Paquete nuevo **`ui.onboarding`**, importado por `ui.navigation` (que lo usa como destino inicial). Importa `ui.common` (`UiState`), `ui.components` (vistas de carga, error, vacío y sin resultados) y `ui.theme` (colores y tipografía nuevos).
 - Las clases de sesión entran en los paquetes que ya existían: `UserSession` en `domain.model`, `SessionRepository` en `domain.repository`, los tres casos de uso en `domain.usecase`, `InMemorySessionRepository` en `data.repository` y `SessionModule` en `di`.
+- Paquetes nuevos de desempeño: **`domain.coroutines`** (calificadores de dispatcher, importado por `domain.usecase`, `data.repository` y `di`), **`data.cache`** (`RepositoryCache`, importado por `data.repository` y por la raíz para `onTrimMemory`) y **`util`** (`fastMap` y `fastForEach`, importado por mappers, casos de uso y el detalle de álbum).
 - La regla de dependencias se mantiene: `ui.onboarding` solo importa `domain` (casos de uso y modelos), **nunca `data`**, y todas las flechas internas siguen apuntando hacia `domain`.
 
 | Paquete | Clases nuevas | Responsabilidad |
@@ -278,6 +287,39 @@ Como la app ahora siempre abre en el onboarding, las E2E de HU01–HU03 empiezan
 | Sesión en toda la app | `MainScreen` · `SessionViewModel` | `ObserveSessionUseCase` | `SessionRepository.session` | — | `OnboardingGraph` |
 
 La documentación técnica completa está en [`docs/App-technical-documentation.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/docs/App-technical-documentation.md) (sección «Habilitador transversal: selección de perfil»).
+
+## Desempeño: ANR, memoria y micro-optimizaciones
+
+Cambios de diseño del sprint para cumplir las prácticas de desempeño de la iteración 2. El detalle, con el código antes y después, está en [SP02 · Micro-optimizaciones](SP02‐Micro‐optimizaciones).
+
+| Práctica | Diseño | Clases |
+|---|---|---|
+| Evitar ANRs | Los dispatchers se inyectan con calificadores. Los repositorios hacen la red, el parseo y el mapeo en IO, y los casos de uso ordenan y cruzan listas en Default. | `DispatcherQualifiers`, `DispatchersModule`, `*RepositoryImpl`, `Get*UseCase` |
+| Memoria | Hay una caché en memoria compartida por los repositorios (listas y `LruCache` de detalles), liberada en `onTrimMemory`, y las imágenes usan la caché de Coil con RGB_565. | `RepositoryCache`, `WineMusicApp` |
+| Micro-optimizaciones | Los ciclos son indexados (`fastMap`, `fastForEach`), los mapas usan claves `int` (`SparseArrayCompat`), el orden no crea copias y los valores derivados se calculan una vez. | `FastCollections`, `GetArtistsUseCase`, `GetAlbumDetailUseCase`, `Album` |
+
+```mermaid
+sequenceDiagram
+    participant VM as AlbumListViewModel (main)
+    participant UC as GetAlbumsUseCase
+    participant R as AlbumRepositoryImpl
+    participant C as RepositoryCache
+    participant API as AlbumApi (Retrofit)
+    VM->>UC: invoke()
+    UC->>R: getAlbums()
+    R->>C: albums?
+    alt already cached
+        C-->>R: List<Album>
+    else first time
+        R->>API: getAlbums() on IO dispatcher
+        API-->>R: List<AlbumDto>
+        R->>R: fastMap toDomain() on IO
+        R->>C: albums = result
+    end
+    R-->>UC: List<Album>
+    UC->>UC: sortedWith(CASE_INSENSITIVE) on Default
+    UC-->>VM: List<Album>
+```
 
 ## Decisiones de diseño
 

@@ -1,8 +1,10 @@
 @startuml component-diagram-sp02
 ' UML 2.5 component diagram · Vinilos (Wine Music) · Sprint 2
-' Render: java -jar plantuml.jar -tsvg component-diagram-sp02.puml
+' Render: java -jar plantuml.jar -tsvg -tpng component-diagram-sp02.puml
 ' Without Graphviz installed, add -Playout=smetana
-' New in sprint 2: onboarding (role selection + collector picker) and the in-memory session.
+' Component view only: components, provided/required interfaces and dependencies.
+' Devices, execution environments and servers (nodes) belong to a deployment diagram, not here.
+' New in sprint 2: onboarding + in-memory session, repository cache and injected dispatchers.
 skinparam componentStyle uml2
 skinparam shadowing false
 skinparam defaultFontName "Helvetica"
@@ -19,84 +21,87 @@ skinparam interface {
   BackgroundColor #FFFDF8
   BorderColor #17140F
 }
-skinparam node {
-  BackgroundColor #F3EEE4
-  BorderColor #17140F
-}
 top to bottom direction
 skinparam nodesep 40
 skinparam ranksep 30
 title Vinilos – UML Component Diagram (Sprint 2)
 
-node "Android device (API 21+)" <<device>> {
-  component "Vinilos App\n<<executable>>\ncom.dev.wine.music.app" as APP {
+component "Vinilos App\n<<subsystem>>\ncom.dev.wine.music.app" as APP {
 
-    component "MainActivity\n<<Activity>>" as ACT
-    component "Navigation\n(MainScreen, WineMusicNavHost,\nSessionViewModel)" as NAV
-    component "Onboarding Screens\n(RoleSelection, CollectorPicker)" <<new>> as ONB
-    component "Compose Screens\n(AlbumList, AlbumDetail,\nArtistList, CollectorList)" as SCREENS
-    component "ViewModels\n<<HiltViewModel>>" as VMS
-    component "Use Cases\n(GetAlbums, GetAlbumDetail,\nGetArtists, GetCollectors,\nObserveSession, SelectVisitor,\nSelectCollector)" as UC
-    component "Repositories\n(AlbumRepositoryImpl,\nArtistRepositoryImpl,\nCollectorRepositoryImpl)" as REPO
-    component "Session Store\n<<Singleton>>\n(InMemorySessionRepository)" <<new>> as SESSION
-    component "Service Adapter\n<<Retrofit>>\n(AlbumApi, ArtistApi, CollectorApi)" as SA
-    component "HTTP Client\n(OkHttp + kotlinx.serialization)" as HTTP
-    component "Image Loader\n<<Coil>>" as COIL
-    component "DI Container\n<<Hilt>>\n(ApiConfigModule, NetworkModule,\nRepositoryModule, SessionModule)" as DI
+  component "MainActivity\n<<Activity>>" as ACT
+  component "Navigation\n(MainScreen, WineMusicNavHost,\nSessionViewModel)" as NAV
+  component "Onboarding Screens\n(RoleSelection, CollectorPicker)" <<new>> as ONB
+  component "Compose Screens\n(AlbumList, AlbumDetail,\nArtistList, CollectorList)" as SCREENS
+  component "ViewModels\n<<HiltViewModel>>" as VMS
+  component "Use Cases\n(GetAlbums, GetAlbumDetail,\nGetArtists, GetCollectors,\nObserveSession, SelectVisitor,\nSelectCollector)" as UC
+  component "Repositories\n(AlbumRepositoryImpl,\nArtistRepositoryImpl,\nCollectorRepositoryImpl)" as REPO
+  component "Repository Cache\n<<Singleton>>\n(RepositoryCache:\nlists + LruCache of details)" <<new>> as CACHE
+  component "Session Store\n<<Singleton>>\n(InMemorySessionRepository)" <<new>> as SESSION
+  component "Coroutine Dispatchers\n(IO for network,\nDefault for CPU work)" <<new>> as DISP
+  component "Service Adapter\n<<Retrofit>>\n(AlbumApi, ArtistApi, CollectorApi)" as SA
+  component "HTTP Client\n(OkHttp + kotlinx.serialization)" as HTTP
+  component "Image Loader\n<<Coil>>\n(memory 20 %, disk 50 MB,\nRGB_565)" as COIL
+  component "DI Container\n<<Hilt>>\n(ApiConfigModule, NetworkModule,\nRepositoryModule, SessionModule,\nDispatchersModule)" as DI
 
-    interface "StateFlow<UiState<T>>\n+ event functions" as I_STATE
-    interface "invoke()" as I_UC
-    interface "AlbumRepository\nArtistRepository\nCollectorRepository" as I_REPO
-    interface "SessionRepository" as I_SESSION
-    interface "suspend API calls" as I_API
-    interface "Call.Factory" as I_HTTP
-    interface "AsyncImage" as I_IMG
+  interface "StateFlow<UiState<T>>\n+ event functions" as I_STATE
+  interface "invoke()" as I_UC
+  interface "AlbumRepository\nArtistRepository\nCollectorRepository" as I_REPO
+  interface "SessionRepository" as I_SESSION
+  interface "cached lists\nand details" as I_CACHE
+  interface "CoroutineDispatcher\n(@IoDispatcher,\n@DefaultDispatcher)" as I_DISP
+  interface "suspend API calls" as I_API
+  interface "Call.Factory" as I_HTTP
+  interface "AsyncImage" as I_IMG
 
-    ACT -right-> NAV : <<use>>
-    NAV -down-> ONB : <<use>>
-    NAV -down-> SCREENS : <<use>>
+  ACT -right-> NAV : <<use>>
+  NAV -down-> ONB : <<use>>
+  NAV -down-> SCREENS : <<use>>
 
-    VMS -up-() I_STATE
-    SCREENS -down-( I_STATE
-    ONB -down-( I_STATE
+  VMS -up-() I_STATE
+  SCREENS -down-( I_STATE
+  ONB -down-( I_STATE
 
-    UC -up-() I_UC
-    VMS -down-( I_UC
+  UC -up-() I_UC
+  VMS -down-( I_UC
 
-    REPO -up-() I_REPO
-    UC -down-( I_REPO
+  REPO -up-() I_REPO
+  UC -down-( I_REPO
 
-    SESSION -right-() I_SESSION
-    UC -left-( I_SESSION
+  SESSION -right-() I_SESSION
+  UC -left-( I_SESSION
 
-    SA -up-() I_API
-    REPO -down-( I_API
+  CACHE -left-() I_CACHE
+  REPO -right-( I_CACHE
 
-    HTTP -up-() I_HTTP
-    SA -down-( I_HTTP
+  DISP -up-() I_DISP
+  REPO -down-( I_DISP
+  UC -down-( I_DISP
 
-    COIL -left-() I_IMG
-    SCREENS -right-( I_IMG
+  SA -up-() I_API
+  REPO -down-( I_API
 
-    DI .up.> VMS : <<inject>>
-    DI .up.> REPO : <<inject>>
-    DI .up.> SESSION : <<inject>>
-    DI .up.> SA : <<inject>>
-  }
+  HTTP -up-() I_HTTP
+  SA -down-( I_HTTP
+
+  COIL -left-() I_IMG
+  SCREENS -right-( I_IMG
+
+  DI ..> VMS : <<inject>>
+  DI ..> REPO : <<inject>>
+  DI ..> CACHE : <<inject>>
+  DI ..> SESSION : <<inject>>
+  DI ..> DISP : <<inject>>
+  DI ..> SA : <<inject>>
 }
 
-node "BackVynils server" <<executionEnvironment>> {
-  component "BackVynils REST API\n<<NestJS>>" as API
-  database "PostgreSQL" as DB
-  interface "REST / JSON (HTTP GET)" as I_REST
-  API -up-() I_REST
-  API --> DB : <<TypeORM>>
-}
+component "BackVynils REST API\n<<external>>" as API
+interface "REST / JSON (HTTP GET)" as I_REST
+API -up-() I_REST
 
-cloud "Image hosts" as IMGHOST
+component "Image hosts\n<<external>>" as IMGHOST
 interface "HTTPS images" as I_IMGHOST
-IMGHOST -() I_IMGHOST
+IMGHOST -up-() I_IMGHOST
 
 HTTP -down-( I_REST
-COIL -right-( I_IMGHOST
+COIL -down-( I_IMGHOST
 @enduml
