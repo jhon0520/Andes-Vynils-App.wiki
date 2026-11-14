@@ -2,7 +2,7 @@
 ' UML 2.5 package diagram · Vinilos (Wine Music) · Sprint 2
 ' Render: java -jar plantuml.jar -tsvg -tpng package-diagram-sp02.puml
 ' Without Graphviz installed, add -Playout=smetana
-' New in sprint 2: ui.onboarding (role selection + collector picker) and, for performance,
+' New in sprint 2: ui.onboarding (role selection + collector picker), ui.artist.detail (HU04) and, for performance,
 ' domain.coroutines (dispatcher qualifiers), data.cache (repository cache) and util (indexed loops).
 skinparam shadowing false
 skinparam defaultFontName "Helvetica"
@@ -29,6 +29,8 @@ package "com.dev.wine.music.app" as ROOT {
     package "ui.album.detail" as P_UI_ADETAIL {
     }
     package "ui.artist" as P_UI_ARTIST {
+    }
+    package "ui.artist.detail\n(HU04)" as P_UI_ARTDETAIL <<new>> {
     }
     package "ui.collector" as P_UI_COLLECTOR {
     }
@@ -102,6 +104,7 @@ P_ROOT ..> P_DA_CACHE : <<import>>\n(onTrimMemory)
 P_UI_NAV ..> P_UI_ALIST : <<import>>
 P_UI_NAV ..> P_UI_ADETAIL : <<import>>
 P_UI_NAV ..> P_UI_ARTIST : <<import>>
+P_UI_NAV ..> P_UI_ARTDETAIL : <<import>>
 P_UI_NAV ..> P_UI_COLLECTOR : <<import>>
 P_UI_NAV ..> P_UI_ONB : <<import>>
 
@@ -109,6 +112,10 @@ P_UI_ALIST ..> P_UI_COMMON : <<import>>
 P_UI_ALIST ..> P_UI_COMP : <<import>>
 P_UI_ADETAIL ..> P_UI_COMMON : <<import>>
 P_UI_ADETAIL ..> P_UTIL : <<import>>
+P_UI_ADETAIL ..> P_UI_COMP : <<import>>
+P_UI_ARTDETAIL ..> P_UI_COMMON : <<import>>
+P_UI_ARTDETAIL ..> P_UI_COMP : <<import>>
+P_UI_ARTDETAIL ..> P_UI_THEME : <<import>>
 P_UI_ARTIST ..> P_UI_COMMON : <<import>>
 P_UI_COLLECTOR ..> P_UI_COMMON : <<import>>
 P_UI_ONB ..> P_UI_COMMON : <<import>>

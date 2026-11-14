@@ -4,7 +4,7 @@
 ' Without Graphviz installed, add -Playout=smetana
 ' Component view only: components, provided/required interfaces and dependencies.
 ' Devices, execution environments and servers (nodes) belong to a deployment diagram, not here.
-' New in sprint 2: onboarding + in-memory session, repository cache and injected dispatchers.
+' New in sprint 2: onboarding + in-memory session, HU04 artist detail, repository cache and injected dispatchers.
 skinparam componentStyle uml2
 skinparam shadowing false
 skinparam defaultFontName "Helvetica"
@@ -31,14 +31,15 @@ component "Vinilos App\n<<subsystem>>\ncom.dev.wine.music.app" as APP {
   component "MainActivity\n<<Activity>>" as ACT
   component "Navigation\n(MainScreen, WineMusicNavHost,\nSessionViewModel)" as NAV
   component "Onboarding Screens\n(RoleSelection, CollectorPicker)" <<new>> as ONB
+  component "Artist Detail Screen\nHU04\n(ArtistDetail)" <<new>> as ARTIST_DETAIL
   component "Compose Screens\n(AlbumList, AlbumDetail,\nArtistList, CollectorList)" as SCREENS
   component "ViewModels\n<<HiltViewModel>>" as VMS
-  component "Use Cases\n(GetAlbums, GetAlbumDetail,\nGetArtists, GetCollectors,\nObserveSession, SelectVisitor,\nSelectCollector)" as UC
+  component "Use Cases\n(GetAlbums, GetAlbumDetail,\nGetArtists, GetArtistDetail,\nGetCollectors, ObserveSession,\nSelectVisitor, SelectCollector)" as UC
   component "Repositories\n(AlbumRepositoryImpl,\nArtistRepositoryImpl,\nCollectorRepositoryImpl)" as REPO
   component "Repository Cache\n<<Singleton>>\n(RepositoryCache:\nlists + LruCache of details)" <<new>> as CACHE
   component "Session Store\n<<Singleton>>\n(InMemorySessionRepository)" <<new>> as SESSION
   component "Coroutine Dispatchers\n(IO for network,\nDefault for CPU work)" <<new>> as DISP
-  component "Service Adapter\n<<Retrofit>>\n(AlbumApi, ArtistApi, CollectorApi)" as SA
+  component "Service Adapter\n<<Retrofit>>\n(AlbumApi, ArtistApi, CollectorApi)\nArtistApi + musician, band,\nperformerprizes (HU04)" as SA
   component "HTTP Client\n(OkHttp + kotlinx.serialization)" as HTTP
   component "Image Loader\n<<Coil>>\n(memory 20 %, disk 50 MB,\nRGB_565)" as COIL
   component "DI Container\n<<Hilt>>\n(ApiConfigModule, NetworkModule,\nRepositoryModule, SessionModule,\nDispatchersModule)" as DI
@@ -56,10 +57,12 @@ component "Vinilos App\n<<subsystem>>\ncom.dev.wine.music.app" as APP {
   ACT -right-> NAV : <<use>>
   NAV -down-> ONB : <<use>>
   NAV -down-> SCREENS : <<use>>
+  NAV -down-> ARTIST_DETAIL : <<use>>
 
   VMS -up-() I_STATE
   SCREENS -down-( I_STATE
   ONB -down-( I_STATE
+  ARTIST_DETAIL -down-( I_STATE
 
   UC -up-() I_UC
   VMS -down-( I_UC
@@ -85,6 +88,7 @@ component "Vinilos App\n<<subsystem>>\ncom.dev.wine.music.app" as APP {
 
   COIL -left-() I_IMG
   SCREENS -right-( I_IMG
+  ARTIST_DETAIL -right-( I_IMG
 
   DI ..> VMS : <<inject>>
   DI ..> REPO : <<inject>>

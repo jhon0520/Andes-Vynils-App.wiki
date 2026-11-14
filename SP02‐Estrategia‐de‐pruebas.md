@@ -35,7 +35,7 @@ Vinilos – *Wine Music* (`com.dev.wine.music.app`), release del sprint 2. `minS
 | HU01 | [Catálogo de álbumes](HU01-‐-Consultar-catálogo-de-álbumes) | `AlbumListScreen` | `GET /albums` | Regresión + desempeño | Jesús Quesada |
 | HU02 | [Detalle de álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum) | `AlbumDetailScreen` | `GET /albums/{id}`, `GET /collectors` | Regresión + desempeño | Jhon Linares |
 | HU03 | [Listado de artistas](HU03-‐-Consultar-el-listado-de-artistas) | `ArtistListScreen` | `GET /musicians`, `GET /bands` | Regresión + desempeño | Nicolás Zambrano |
-| HU04 | [Detalle de artista](HU04-‐-Consultar-la-información-detallada-de-un-artista) | `ArtistDetailScreen` | `GET /musicians/{id}`, `GET /bands/{id}`, `GET /performerprizes` | **Nueva** + desempeño | _TODO: según el tablero_ |
+| HU04 | [Detalle de artista](HU04-‐-Consultar-la-información-detallada-de-un-artista) | `ArtistDetailScreen` | `GET /musicians/{id}`, `GET /bands/{id}`, `GET /performerprizes` | **Nueva** + desempeño | Juan Martín Santos |
 | HU05 | [Listado de coleccionistas](HU05-‐-Consultar-listado-de-coleccionistas) | `CollectorListScreen` | `GET /collectors` | **Nueva** + desempeño | _TODO: según el tablero_ |
 | ONB | Selección de perfil (visitante o coleccionista) | `RoleSelectionScreen`, `CollectorPickerScreen` | `GET /collectors` | Nueva (habilitador transversal) | Jhon Linares |
 | PERF | Desempeño: dispatchers (ANR), caché (memoria), micro-optimizaciones | Todas | — | Nueva (no funcional) | Equipo |
@@ -65,7 +65,7 @@ Los cambios de desempeño tocan repositorios, casos de uso, mappers y el detalle
 |---|---|---|---|
 | **OBJ-1** | HU01–HU03 · Regresión | Verificar que el catálogo, el detalle y los artistas se comportan igual que en el sprint 1 después de agregar dispatchers, caché y micro-optimizaciones. | Suite completa del sprint 1 |
 | **OBJ-2** | ONB · Selección de perfil | Verificar que el visitante llega al catálogo, que el coleccionista busca, selecciona su perfil y continúa, y que los errores de `GET /collectors` muestran error, vacío o «Reintentar». | E2E-ONB-01 a 07, K-ONB-01 y 02 |
-| **OBJ-3** | HU04 · Detalle de artista | Verificar las variantes banda y músico (integrantes o banda, discografía y premios), el estado «no encontrado» (404) y los errores con «Reintentar». | E2E-HU04-01 a 05, K-HU04-01 |
+| **OBJ-3** | HU04 · Detalle de artista | Verificar las variantes banda y músico (integrantes o banda, discografía y premios), el estado «no encontrado» (404) y los errores con «Reintentar». | E2E-HU04-01 a 08, K-HU04-01 |
 | **OBJ-4** | HU05 · Listado de coleccionistas | Verificar la lista con iniciales, nombre y correo; la búsqueda local sin nuevas llamadas; «sin resultados», el estado vacío y los errores. | E2E-HU05-01 a 05, K-HU05-01 |
 | **OBJ-5** | PERF · ANR | Verificar que red, parseo, mapeo, orden y cruces de listas corren fuera del hilo principal, y que no hay ANR ni *jank* al usar las 5 HU. | Unitarias U-14 y U-15 + perfilamiento (System Trace) |
 | **OBJ-6** | PERF · Memoria | Verificar que volver a una pantalla no repite la petición ni el mapeo (caché), que la caché está acotada (LRU) y se libera con `onTrimMemory`, y que el heap se mantiene estable al navegar. | Unitarias U-16 y U-17 + perfilamiento (Memory) |
@@ -209,15 +209,20 @@ Los 20 casos E2E Compose y los 4 escenarios Kraken del sprint 1 se ejecutan sin 
 
 ### HU04 · Detalle de artista
 
-_TODO (responsable de HU04): confirmar los IDs y los nombres de las clases cuando estén implementadas._
+Los artistas y álbumes semilla se buscan por su id (`artist_item_100` es Rubén Blades, `artist_item_101` es Queen, `artist_album_100` es Buscando América), porque sus nombres cambian entre backends (ver D-04).
 
-| ID | Escenario | Dado / Cuando / Entonces | Backend |
-|---|---|---|---|
-| E2E-HU04-01 | Detalle de una banda | **Dado** la lista de artistas, **cuando** abro una banda, **entonces** veo imagen cuadrada, fecha de creación, integrantes, discografía y premios | Real |
-| E2E-HU04-02 | Detalle de un músico | **Dado** la lista de artistas, **cuando** abro un músico, **entonces** veo imagen redonda, fecha de nacimiento y su banda | Real |
-| E2E-HU04-03 | Abrir un álbum de la discografía | **Dado** el detalle de un artista, **cuando** toco un álbum, **entonces** se abre su detalle (HU02) | Real |
-| E2E-HU04-04 | Artista no encontrado | **Dado** que `/bands/{id}` responde 404, **entonces** veo «no encontrado» sin «Reintentar» | Falso |
-| E2E-HU04-05 | Error y reintento | **Dado** que el servicio responde 500, **entonces** veo el error, y «Reintentar» carga el detalle | Falso |
+| ID | Escenario | Dado / Cuando / Entonces | Backend | Prueba |
+|---|---|---|---|---|
+| E2E-HU04-01 | Detalle de una banda | **Dado** la lista de artistas, **cuando** abro Queen, **entonces** veo imagen cuadrada, «BANDA · CREADA EL …» y su discografía | Real | `HU04ArtistDetailE2ETest.bandDetailShowsSquareImageCreationDateAndDiscography` |
+| E2E-HU04-02 | Detalle de un músico | **Dado** la lista de artistas, **cuando** abro a Rubén Blades, **entonces** veo imagen redonda, «MÚSICO · NACIÓ EL …», su discografía y sus premios | Real | `HU04ArtistDetailE2ETest.musicianDetailShowsRoundImageBirthDateDiscographyAndPrizes` |
+| E2E-HU04-03 | Abrir un álbum de la discografía | **Dado** el detalle de un músico, **cuando** toco Buscando América, **entonces** se abre su detalle (HU02), y atrás vuelve a la ficha | Real | `HU04ArtistDetailE2ETest.tappingAnAlbumOfTheDiscographyOpensItsDetailAndBackReturns` |
+| E2E-HU04-04 | Artista no encontrado | **Dado** que `/musicians/{id}` responde 404, **entonces** veo «no encontrado» sin «Reintentar» | Falso | `HU04ArtistDetailErrorE2ETest.aMissingArtistShowsNotFoundWithoutRetry` |
+| E2E-HU04-05 | Sin conexión y reintento | **Dado** que `/musicians/{id}` no responde, **entonces** veo «No hay conexión…», y «Reintentar» carga la ficha | Falso | `HU04ArtistDetailErrorE2ETest.networkErrorShowsTheNoConnectionMessageAndRetryLoadsTheArtist` |
+| E2E-HU04-06 | Premios con nombre y músico sin banda | **Dado** un músico cuyos premios solo traen id, **entonces** veo el nombre que viene de `/performerprizes`, y «No pertenece a ninguna banda» | Falso | `HU04ArtistDetailErrorE2ETest.prizesShowTheNameFromThePerformerPrizesAndTheMusicianWithoutBandSaysSo` |
+| E2E-HU04-07 | Secciones vacías | **Dado** una banda sin integrantes, álbumes ni premios, **entonces** cada sección muestra su mensaje | Falso | `HU04ArtistDetailErrorE2ETest.aBandWithoutMembersAlbumsOrPrizesShowsTheEmptySections` |
+| E2E-HU04-08 | Volver a la lista | **Dado** el detalle de un artista, **cuando** toco atrás, **entonces** vuelvo a la lista de artistas | Real | `HU04ArtistDetailE2ETest.backFromTheDetailReturnsToTheArtistList` |
+
+Kraken **K-HU04-01** (`HU04-artist-detail.feature`) recorre el camino principal: lista de artistas → Rubén Blades → Buscando América → atrás.
 
 ### HU05 · Listado de coleccionistas
 
@@ -252,7 +257,7 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 
 ## 13. Inventario de pruebas
 
-### Unitarias (`app/src/test`) · 91 pruebas
+### Unitarias (`app/src/test`) · 106 pruebas
 
 | ID | Alcance | Qué verifica | Pruebas | Archivo |
 |---|---|---|---|---|
@@ -263,9 +268,12 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | U-16 | PERF · Memoria | Segunda carga desde la caché (catálogo, detalle, artistas, coleccionistas); los errores no se guardan; tras `clear()` se vuelve a pedir | 4 + 1 + 1 | `AlbumRepositoryImplTest`, `ArtistRepositoryImplTest`, `CollectorRepositoryImplTest` |
 | U-17 | PERF · Memoria | Caché de detalles acotada (LRU de 20); `clear()` e `invalidateAlbums()` | 3 | `RepositoryCacheTest` |
 | U-18 | PERF · Micro-opt. | `fastMap` y `fastForEach` conservan el orden y el tamaño | 3 | `FastCollectionsTest` |
-| U-HU04 / U-HU05 | HU04, HU05 | _TODO: pruebas de cada HU nueva_ | _TODO_ | _TODO_ |
+| U-19 | HU04 | Detalle de músico y banda (fecha según el tipo, integrantes, álbumes, ids de premios), premios con nombre y organización, bandas desde la caché de artistas | 4 | `ArtistRepositoryImplTest` |
+| U-20 | HU04 | Premios cruzados por id, banda del músico, discografía de más antiguo a más nuevo, banda sin banda propia, la ficha se muestra aunque fallen premios o bandas | 6 | `GetArtistDetailUseCaseTest` |
+| U-21 | HU04 | Carga por id y tipo de la ruta, error de red, 404, reintento | 5 | `ArtistDetailViewModelTest` |
+| U-HU05 | HU05 | _TODO: pruebas de la HU_ | _TODO_ | _TODO_ |
 
-### UI de componente (`app/src/androidTest/.../ui`) · 40 pruebas
+### UI de componente (`app/src/androidTest/.../ui`) · 46 pruebas
 
 | ID | HU | Pruebas | Archivo |
 |---|---|---|---|
@@ -273,9 +281,10 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | C-02 | HU02 | 13 | `ui/album/AlbumDetailContentTest` |
 | C-03 | HU03 | 7 | `ui/artist/ArtistListContentTest` |
 | C-04 | ONB | 6 + 2 | `ui/onboarding/CollectorPickerContentTest`, `RoleSelectionContentTest` |
-| C-HU04 / C-HU05 | HU04, HU05 | _TODO_ | _TODO_ |
+| C-05 | HU04 | 6 | `ui/artist/ArtistDetailContentTest` |
+| C-HU05 | HU05 | _TODO_ | _TODO_ |
 
-### E2E Compose (`app/src/androidTest/.../e2e`) · 29 pruebas
+### E2E Compose (`app/src/androidTest/.../e2e`) · 37 pruebas
 
 | ID | HU | Casos | Pruebas | Archivo |
 |---|---|---|---|---|
@@ -283,17 +292,18 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | E-07 | HU02 | E2E-HU02-08 | 1 | `HU02AlbumDetailCollectorE2ETest` |
 | E-08 | ONB | E2E-ONB-01 a 04 | 2 + 2 | `OnboardingVisitorE2ETest`, `OnboardingCollectorE2ETest` |
 | E-09 | ONB | E2E-ONB-05 a 07 | 3 | `OnboardingCollectorErrorE2ETest` |
-| E-HU04 | HU04 | E2E-HU04-01 a 05 | _TODO_ | _TODO_ |
+| E-10 | HU04 | E2E-HU04-01, 02, 03 y 08 | 4 | `HU04ArtistDetailE2ETest` |
+| E-11 | HU04 | E2E-HU04-04 a 07 | 4 | `HU04ArtistDetailErrorE2ETest` |
 | E-HU05 | HU05 | E2E-HU05-01 a 05 | _TODO_ | _TODO_ |
 
-### E2E Kraken (`e2e/kraken/features`) · 7 escenarios
+### E2E Kraken (`e2e/kraken/features`) · 8 escenarios
 
 | ID | HU | Archivo |
 |---|---|---|
 | K-HU01-01, K-HU01-02, K-HU02-01, K-HU03-01 | HU01–HU03 | Los del sprint 1 |
 | K-HU02-02 | HU02 (coleccionista) | `HU02-album-detail-collector.feature` |
 | K-ONB-01, K-ONB-02 | ONB | `ONB-enter-as-visitor.feature`, `ONB-enter-as-collector.feature` |
-| K-HU04-01 | HU04 | _TODO_ |
+| K-HU04-01 | HU04 | `HU04-artist-detail.feature` |
 | K-HU05-01 | HU05 | _TODO_ |
 
 ## 14. Resultados de ejecución y defectos
@@ -316,6 +326,9 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | 14/11/2026 | JVM local (macOS) | — | Lint (configuración estricta) | — | 0 errores | — | `app/build/reports/lint-results-debug.html` (68 advertencias: versiones nuevas de dependencias e ícono monocromo) |
 | 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | UI de componente + E2E Compose | 70 | 70 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
 | 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | Kraken | 7 escenarios (93 pasos) | 7 | 0 | `e2e/kraken/reports/<id>/index.html` (un reporte por escenario) |
+| 14/11/2026 | JVM local (WSL, rama `feature/hu04-detalle-artista`) | — | Unitarias con HU04 | 106 | 106 | 0 | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| 14/11/2026 | Emulador Lollipop | 21 (Android 5.0.2) | UI de componente + E2E Compose, suite completa con HU04 (backend local) | 84 | 84 | 0 | `am instrument -r` sobre los APK de debug y de pruebas de la rama `feature/hu04-detalle-artista` |
+| 14/11/2026 | Emulador Lollipop | 21 (Android 5.0.2) | Kraken, todos los escenarios con K-HU04-01 (backend local) | 8 escenarios (107 pasos) | 8 | 0 | `e2e/kraken/reports/<id>/index.html` (un reporte por escenario) |
 | _TODO_ | 3 dispositivos físicos | | Perfilamiento | | | | [SP02 · Perfilamiento](SP02‐Perfilamiento) |
 
 El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrumentadas, `ExampleInstrumentedTest`.
@@ -337,6 +350,33 @@ El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrument
 | `OnboardingVisitorE2ETest`, `OnboardingCollectorE2ETest` | E2E · backend real | 2 / 2 · 2 / 2 |
 | `OnboardingCollectorErrorE2ETest` | E2E · backend falso | 3 / 3 |
 | `ExampleInstrumentedTest` | Plantilla | 1 / 1 |
+
+**Detalle de HU04 (emulador Lollipop, API 21)**
+
+| Clase | Tipo | Resultado |
+|---|---|---|
+| `ArtistDetailContentTest` | UI de componente · HU04 | 6 / 6 |
+| `HU04ArtistDetailE2ETest` | E2E · backend local | 4 / 4 |
+| `HU04ArtistDetailErrorE2ETest` | E2E · backend falso | 4 / 4 |
+| Resto de la suite (HU01–HU03, ONB, `ExampleInstrumentedTest`) | UI de componente + E2E · regresión | 70 / 70 |
+| **Total** | | **84 / 84** |
+
+La suite completa se ejecutó en Android 5.0.2 para comprobar también que la app funciona en la versión mínima que exige el curso. Backend: BackVynils local en Docker con datos semilla, visto desde el emulador como `api.base.url=http://10.0.2.2:3000/`. Los resultados son los mismos que con el backend compartido: los datos semilla (artistas 100 y 101, álbumes 100–103, premios 100 y 101) son iguales.
+
+> **Nota del entorno:** el `docker-compose.yml` de BackVynils usa `image: postgres` sin versión; con PostgreSQL 18 la base de datos no arranca (cambió la ruta de los datos) y el servicio web falla con `ENOTFOUND db`. Se levantó fijando `postgres:16` con un archivo de *override* (`services: db: image: postgres:16`).
+
+**Detalle de Kraken con HU04 (emulador Lollipop, API 21, backend local)**
+
+| ID | Escenario | Pasos | Duración | Resultado |
+|---|---|---:|---:|---|
+| K-HU01-01 | Buscar por intérprete, filtrar por género y limpiar | 22 | 47 s | Pasó |
+| K-HU01-02 | Abrir un álbum del catálogo y volver | 9 | 23 s | Pasó |
+| K-HU02-01 | Abrir el detalle de un álbum y ver su información | 11 | 23 s | Pasó |
+| K-HU02-02 | Abrir el detalle como coleccionista y ver «Agregar track» | 12 | 24 s | Pasó |
+| K-HU03-01 | Ver los artistas y filtrarlos por tipo | 18 | 29 s | Pasó |
+| **K-HU04-01** | **Abrir un músico desde la lista, luego un álbum de su discografía y volver** | **14** | **26 s** | **Pasó** |
+| K-ONB-01 | Entrar como visitante y llegar al catálogo | 7 | 23 s | Pasó |
+| K-ONB-02 | Buscar mi perfil de coleccionista, seleccionarlo y continuar | 14 | 27 s | Pasó |
 
 **Detalle de Kraken (LGN-NX3, API 35, APK de `distributions/`)**
 

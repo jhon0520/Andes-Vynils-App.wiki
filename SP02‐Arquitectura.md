@@ -2,7 +2,7 @@
 
 Cambios de arquitectura de **Wine Music (Vinilos)** en el sprint 2. La arquitectura base (MVVM + Repository + Service Adapter con casos de uso, Hilt y Compose) es la misma del [diseño del sprint 1](SP01-Arquitectura); aquí se describe lo que se agrega sobre ella. Los diagramas están en inglés, igual que el código; los de componentes y paquetes usan notación UML 2.5, y lo nuevo del sprint aparece **resaltado en durazno** con el estereotipo `«new»`.
 
-**Novedades del sprint:** la selección de perfil (onboarding) y las prácticas de desempeño (dispatchers, caché y micro-optimizaciones; ver [Desempeño](#desempeño-anr-memoria-y-micro-optimizaciones)).
+**Novedades del sprint:** la selección de perfil (onboarding), la [HU04 · Detalle de artista](#hu04--detalle-de-artista) y las prácticas de desempeño (dispatchers, caché y micro-optimizaciones; ver [Desempeño](#desempeño-anr-memoria-y-micro-optimizaciones)).
 
 **Selección de perfil (onboarding).** No es una HU del backlog (HU01–HU08), sino un habilitador transversal: las HU de coleccionista (crear álbum, agregar tracks, comentar, favoritos) necesitan saber quién usa la app. Entre el splash y el catálogo, la app pregunta «¿Cómo quieres ingresar?»:
 
@@ -21,6 +21,23 @@ Cambios de arquitectura de **Wine Music (Vinilos)** en el sprint 2. La arquitect
 | Casos de uso | `ObserveSessionUseCase`, `SelectVisitorUseCase`, `SelectCollectorUseCase` (y se reutiliza `GetCollectorsUseCase`) |
 | Repository | `SessionRepository` / `InMemorySessionRepository` |
 | Service Adapter | Sin cambios: se reutiliza `CollectorApi` (`GET /collectors`) |
+
+**HU04 · Detalle de artista.** Al tocar un artista en la lista (HU03) se abre su ficha. La pantalla tiene dos variantes según el tipo: la **banda** muestra imagen cuadrada, fecha de creación e integrantes; el **músico**, imagen redonda, fecha de nacimiento y su banda. Las dos muestran descripción, discografía (al tocar un álbum se abre su detalle, HU02) y premios.
+
+| Decisión | Motivo |
+|---|---|
+| La ruta lleva el id **y el tipo** (`ArtistDetailRoute(artistId, type)`). | Músicos y bandas usan endpoints distintos (`/musicians/{id}` y `/bands/{id}`); con el tipo, la app hace una sola llamada en vez de probar las dos. |
+| Los premios se **cruzan por id** con `GET /performerprizes` en el caso de uso. | El artista trae sus premios solo con id y fecha; el nombre y la organización vienen en otro endpoint. |
+| La banda del músico se busca en `GET /bands` (o en la caché de artistas). | `GET /musicians/{id}` no dice a qué banda pertenece; las bandas sí listan a sus integrantes. |
+| Las tres llamadas van **en paralelo** y premios y banda son opcionales. | Si `/performerprizes` o `/bands` fallan, el artista se muestra igual (premios sin nombre o sin banda); solo un error del artista mismo muestra la pantalla de error. |
+| La barra superior, `SectionTitle` y `EmptySection` pasan a `ui.components` (`DetailSections.kt`). | Las usan el detalle de álbum y el de artista; así las dos fichas se ven igual. |
+
+| Patrón | Clases nuevas de HU04 |
+|---|---|
+| MVVM | `ArtistDetailScreen` + `ArtistDetailContent` + `ArtistDetailViewModel` (en `ui.artist.detail`) |
+| Caso de uso | `GetArtistDetailUseCase` |
+| Repository | `ArtistRepository` / `ArtistRepositoryImpl`: nuevos `getArtist(id, type)`, `getBands()` y `getPerformerPrizes()` |
+| Service Adapter | `ArtistApi`: nuevos `getMusician(id)`, `getBand(id)` y `getPerformerPrizes()`; DTO nuevos `PerformerPrizeDto` y `PrizeDto` |
 
 ---
 
@@ -63,6 +80,7 @@ Es una **vista de componentes pura**: solo componentes, interfaces provistas («
 
 **Qué cambia respecto al sprint 1**
 
+- Paquete nuevo **`ui.artist.detail`** (HU04), importado por `ui.navigation`. Importa `ui.common`, `ui.components` (vistas de estado y las secciones compartidas de las fichas) y `ui.theme`. En el diagrama de componentes es el componente «Artist Detail Screen», que usa los ViewModels y el cargador de imágenes como las demás pantallas.
 - Paquete nuevo **`ui.onboarding`**, importado por `ui.navigation` (que lo usa como destino inicial). Importa `ui.common` (`UiState`), `ui.components` (vistas de carga, error, vacío y sin resultados) y `ui.theme` (colores y tipografía nuevos).
 - Las clases de sesión entran en los paquetes que ya existían: `UserSession` en `domain.model`, `SessionRepository` en `domain.repository`, los tres casos de uso en `domain.usecase`, `InMemorySessionRepository` en `data.repository` y `SessionModule` en `di`.
 - Paquetes nuevos de desempeño: **`domain.coroutines`** (calificadores de dispatcher, importado por `domain.usecase`, `data.repository` y `di`), **`data.cache`** (`RepositoryCache`, importado por `data.repository` y por la raíz para `onTrimMemory`) y **`util`** (`fastMap` y `fastForEach`, importado por mappers, casos de uso y el detalle de álbum).
@@ -78,6 +96,11 @@ Es una **vista de componentes pura**: solo componentes, interfaces provistas («
 | `domain.usecase` | `ObserveSessionUseCase`, `SelectVisitorUseCase`, `SelectCollectorUseCase` | Acciones sobre la sesión |
 | `data.repository` | `InMemorySessionRepository` | Sesión en memoria (`@Singleton`) |
 | `di` | `SessionModule` | `@Binds` de `SessionRepository` |
+| `ui.artist.detail` | `ArtistDetailScreen`, `ArtistDetailContent`, `ArtistDetailViewModel` | HU04: ficha del músico o la banda |
+| `ui.components` | `DetailTopBar`, `SectionTitle`, `EmptySection` | Partes comunes de las fichas de álbum y artista |
+| `domain.model` | `ArtistDetail`, `ArtistPrize`, `isoDateToDay` | Datos de la ficha del artista y fechas dd/mm/aaaa |
+| `domain.usecase` | `GetArtistDetailUseCase` | Artista con premios nombrados y, si es músico, su banda |
+| `data.remote.dto` | `PerformerPrizeDto`, `PrizeDto` | Premios de `GET /performerprizes` |
 
 ---
 
@@ -195,6 +218,115 @@ classDiagram
 | Búsqueda sin resultados | Mensaje con la búsqueda y opción de limpiarla | `no_results_view`, `clear_search_button` |
 | Datos | Buscador, lista y botón | `collector_picker`, `collector_search`, `collector_list`, `collector_row_{id}`, `collector_continue`, `back_button` |
 
+### HU04 · Detalle de artista
+
+```mermaid
+classDiagram
+    direction TB
+    class ArtistDetailScreen {
+        <<Composable>>
+        +ArtistDetailScreen(onBack, onAlbumClick, viewModel)
+        +ArtistDetailContent(uiState, onBack, onRetry, onAlbumClick)
+    }
+    class ArtistDetailViewModel {
+        <<HiltViewModel>>
+        -artistId: Int
+        -type: ArtistType
+        -getArtistDetail: GetArtistDetailUseCase
+        +uiState: StateFlow~UiState~ArtistDetail~~
+        +loadArtist()
+    }
+    class GetArtistDetailUseCase {
+        -repository: ArtistRepository
+        -defaultDispatcher: CoroutineDispatcher
+        +invoke(artistId, type) ArtistDetail
+    }
+    class ArtistRepository {
+        <<interface>>
+        +getArtists() List~Artist~
+        +getBands() List~Artist~
+        +getArtist(artistId, type) ArtistDetail
+        +getPerformerPrizes() List~ArtistPrize~
+    }
+    class ArtistRepositoryImpl {
+        -api: ArtistApi
+        -cache: RepositoryCache
+        -ioDispatcher: CoroutineDispatcher
+    }
+    class ArtistApi {
+        <<Retrofit>>
+        +getMusicians() List~PerformerDto~
+        +getBands() List~PerformerDto~
+        +getMusician(musicianId) PerformerDto
+        +getBand(bandId) PerformerDto
+        +getPerformerPrizes() List~PerformerPrizeDto~
+    }
+    class PerformerDto {
+        +id: Int
+        +name: String
+        +birthDate: String?
+        +creationDate: String?
+        +musicians: List~PerformerDto~
+        +albums: List~AlbumDto~
+        +performerPrizes: List~PerformerPrizeDto~
+    }
+    class PerformerPrizeDto {
+        +id: Int
+        +premiationDate: String
+        +prize: PrizeDto?
+    }
+    class PrizeDto {
+        +id: Int
+        +name: String
+        +organization: String
+    }
+    class ArtistDetail {
+        +artist: Artist
+        +date: String
+        +members: List~Artist~
+        +band: Artist?
+        +albums: List~Album~
+        +prizes: List~ArtistPrize~
+        +day: String
+    }
+    class ArtistPrize {
+        +id: Int
+        +premiationDate: String
+        +name: String
+        +organization: String
+        +premiationDay: String
+    }
+
+    ArtistDetailScreen ..> ArtistDetailViewModel : collectAsStateWithLifecycle
+    ArtistDetailViewModel ..> GetArtistDetailUseCase
+    GetArtistDetailUseCase ..> ArtistRepository
+    ArtistRepositoryImpl ..|> ArtistRepository
+    ArtistRepositoryImpl ..> ArtistApi
+    ArtistApi ..> PerformerDto
+    ArtistApi ..> PerformerPrizeDto
+    PerformerPrizeDto --> PrizeDto
+    ArtistDetail --> ArtistPrize
+    ArtistRepository ..> ArtistDetail
+```
+
+**Cómo se arma la ficha**
+
+| Paso | Clase | Qué hace |
+|---|---|---|
+| 1. Leer la ruta | `ArtistDetailViewModel` | Toma `artistId` y `type` de `SavedStateHandle` (las propiedades de `ArtistDetailRoute`) y carga en `init`. |
+| 2. Pedir en paralelo | `GetArtistDetailUseCase` | `coroutineScope` con tres `async`: el artista (`getArtist`), el catálogo de premios (`getPerformerPrizes`) y, si es músico, las bandas (`getBands`). |
+| 3. Traer del backend | `ArtistRepositoryImpl` | Cada llamada corre en el dispatcher IO dentro de `safeApiCall`. `getBands()` reutiliza la lista de artistas de `RepositoryCache` si la pestaña Artistas ya la cargó. El mapper `toDetail` toma la fecha según el tipo (`birthDate` o `creationDate`). |
+| 4. Cruzar | `GetArtistDetailUseCase` | En el dispatcher Default: premios por id con `SparseArrayCompat`, la banda que lista al músico entre sus integrantes, discografía del álbum más antiguo al más nuevo y premios por fecha. |
+| 5. Pintar | `ArtistDetailContent` | Imagen, nombre, «BANDA · CREADA EL …» o «MÚSICO · NACIÓ EL …», descripción e integrantes o banda, discografía y premios, cada sección con su mensaje si está vacía. |
+
+| Estado | Lo que ve el usuario | `testTag` |
+|---|---|---|
+| Cargando | Indicador de carga | `loading_view` |
+| Error de red o del servidor | Mensaje según `ErrorType` y «Reintentar» | `error_view`, `retry_button` |
+| Artista inexistente (404) | «No encontramos lo que buscas», sin «Reintentar» | `not_found_view` |
+| Datos | Ficha completa | `artist_detail`, `artist_detail_body`, `artist_image_band` / `artist_image_musician`, `artist_name`, `artist_facts`, `artist_description`, `member_item_{id}`, `artist_band`, `artist_albums`, `artist_album_{id}`, `artist_prizes`, `prize_item_{id}`, `back_button` |
+| Secciones vacías | Mensaje en la sección | `artist_members_empty`, `artist_band_empty`, `artist_albums_empty`, `artist_prizes_empty` |
+
 ---
 
 ## Navegación
@@ -214,6 +346,8 @@ flowchart LR
     CP -- "Continue · selectCollector()" --> A
     A -- "taps an album" --> D["AlbumDetailRoute(albumId)<br/>HU02 Detail"]
     A <-- "bottom bar" --> R["ArtistsRoute<br/>HU03 Artists"]
+    R -- "taps an artist" --> AD["ArtistDetailRoute(artistId, type)<br/>HU04 Artist detail"]
+    AD -- "taps an album" --> D
     A <-- "bottom bar" --> C["CollectorsRoute"]
     A -. "session == null (process death)" .-> RS
 ```
@@ -263,6 +397,43 @@ sequenceDiagram
 
 Ingresar como visitante es más corto: «Visitante» llama a `SelectVisitorUseCase` (`UserSession.Visitor`) y navega al catálogo sin pedir nada al backend.
 
+### HU04 · Ver el detalle de un músico
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant AL as ArtistListScreen
+    participant AD as ArtistDetailScreen
+    participant VM as ArtistDetailViewModel
+    participant UC as GetArtistDetailUseCase
+    participant R as ArtistRepositoryImpl
+    participant B as BackVynils
+
+    U->>AL: taps "Rubén Blades"
+    AL->>AD: navigate(ArtistDetailRoute(100, "MUSICIAN"))
+    AD->>VM: hiltViewModel() · init
+    VM-->>AD: Loading
+    VM->>UC: invoke(100, MUSICIAN)
+    par artist
+        UC->>R: getArtist(100, MUSICIAN)
+        R->>B: GET /musicians/100
+        B-->>R: 200 · musician with albums and prize ids
+    and prize names
+        UC->>R: getPerformerPrizes()
+        R->>B: GET /performerprizes
+        B-->>R: 200 · prizes with name and organization
+    and band of the musician
+        UC->>R: getBands()
+        R-->>UC: from RepositoryCache (or GET /bands)
+    end
+    UC->>UC: match prizes by id and the band by member id (Default dispatcher)
+    UC-->>VM: ArtistDetail
+    VM-->>AD: Success
+    U->>AD: taps "Buscando América"
+    AD->>AD: navigate(AlbumDetailRoute(100))
+    Note over VM,B: GET /musicians/100 fails → Error with "Reintentar" (404 → "no encontrado"). If only /performerprizes or /bands fail, the artist still shows
+```
+
 ---
 
 ## Pruebas del sprint para el onboarding
@@ -276,6 +447,17 @@ Ingresar como visitante es más corto: «Visitante» llama a `SelectVisitorUseCa
 
 Como la app ahora siempre abre en el onboarding, las E2E de HU01–HU03 empiezan con `enterAsVisitor()` y los escenarios Kraken con `When I tap the element with id "role_visitor"`.
 
+## Pruebas del sprint para HU04
+
+| Nivel | Clases |
+|---|---|
+| Unitarias | `ArtistRepositoryImplTest` (detalle de músico y banda, premios con nombre, bandas desde la caché), `GetArtistDetailUseCaseTest` (premios cruzados, banda del músico, orden de la discografía, banda sin banda propia, fallas de premios o bandas), `ArtistDetailViewModelTest` (carga por id y tipo, error de red, 404, reintento) |
+| Compose (sin backend) | `ArtistDetailContentTest` |
+| E2E (Compose sobre `MainActivity`) | `HU04ArtistDetailE2ETest` (backend real), `HU04ArtistDetailErrorE2ETest` (sin red y reintento, 404, premios cruzados, secciones vacías con `FakeBackendRule`) |
+| Kraken | `HU04-artist-detail.feature` |
+
+Los artistas y álbumes semilla se buscan por su id (`artist_item_100`, `artist_album_100`), no por su nombre, igual que el álbum de referencia de HU01 y HU02.
+
 ---
 
 ## Trazabilidad
@@ -285,6 +467,7 @@ Como la app ahora siempre abre en el onboarding, las E2E de HU01–HU03 empiezan
 | Selección de rol | `RoleSelectionScreen` · `RoleSelectionViewModel` | `SelectVisitorUseCase` | `SessionRepository.selectVisitor()` | — | `RoleSelectionRoute` |
 | Perfil de coleccionista | `CollectorPickerScreen` · `CollectorPickerViewModel` | `GetCollectorsUseCase`, `SelectCollectorUseCase` | `CollectorRepository.getCollectors()` · `CollectorApi.getCollectors()`; `SessionRepository.selectCollector()` | `GET /collectors` | `CollectorPickerRoute` |
 | Sesión en toda la app | `MainScreen` · `SessionViewModel` | `ObserveSessionUseCase` | `SessionRepository.session` | — | `OnboardingGraph` |
+| HU04 Detalle de artista | `ArtistDetailScreen` · `ArtistDetailViewModel` | `GetArtistDetailUseCase` | `ArtistRepository.getArtist(id, type)`, `getBands()`, `getPerformerPrizes()` · `ArtistApi.getMusician(id)`, `getBand(id)`, `getPerformerPrizes()` | `GET /musicians/{id}`, `GET /bands/{id}`, `GET /performerprizes` (y `GET /bands` si no está en caché) | `ArtistDetailRoute(artistId, type)` |
 
 La documentación técnica completa está en [`docs/App-technical-documentation.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/docs/App-technical-documentation.md) (sección «Habilitador transversal: selección de perfil»).
 
@@ -296,7 +479,7 @@ Cambios de diseño del sprint para cumplir las prácticas de desempeño de la it
 |---|---|---|
 | Evitar ANRs | Los dispatchers se inyectan con calificadores. Los repositorios hacen la red, el parseo y el mapeo en IO, y los casos de uso ordenan y cruzan listas en Default. | `DispatcherQualifiers`, `DispatchersModule`, `*RepositoryImpl`, `Get*UseCase` |
 | Memoria | Hay una caché en memoria compartida por los repositorios (listas y `LruCache` de detalles), liberada en `onTrimMemory`, y las imágenes usan la caché de Coil con RGB_565. | `RepositoryCache`, `WineMusicApp` |
-| Micro-optimizaciones | Los ciclos son indexados (`fastMap`, `fastForEach`), los mapas usan claves `int` (`SparseArrayCompat`), el orden no crea copias y los valores derivados se calculan una vez. | `FastCollections`, `GetArtistsUseCase`, `GetAlbumDetailUseCase`, `Album` |
+| Micro-optimizaciones | Los ciclos son indexados (`fastMap`, `fastForEach`), los mapas usan claves `int` (`SparseArrayCompat`), el orden no crea copias y los valores derivados se calculan una vez. | `FastCollections`, `GetArtistsUseCase`, `GetAlbumDetailUseCase`, `GetArtistDetailUseCase`, `Album` |
 
 ```mermaid
 sequenceDiagram
