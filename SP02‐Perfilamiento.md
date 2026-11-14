@@ -4,8 +4,8 @@
 
 Este reporte muestra cuántos recursos consume la app en las HU de las iteraciones 1 y 2 (HU01–HU05) y en el onboarding, medidos en **3 dispositivos físicos distintos**. La metodología y los umbrales están en [SP02 · Estrategia de pruebas › Análisis de desempeño](SP02‐Estrategia‐de‐pruebas#12-análisis-de-desempeño).
 
-> **Estado (14/11/2026):** DEV-1 ya tiene los resultados del build «después», con 3 corridas por escenario. Falta:
-> - la columna «antes» de la sección 5 (`run-profiling.sh antes`);
+> **Estado (14/11/2026):** DEV-1 tiene los resultados de los builds «antes» y «después», con 3 corridas por escenario. Falta:
+> - volver a medir las peticiones a la API de P-HU02, P-HU03 y P-HU05 con el proxy (ver H-4);
 > - las columnas DEV-2 y DEV-3, que llena cada compañero en su teléfono con el mismo script.
 >
 > Las celdas _TODO_ marcan esos datos.
@@ -55,7 +55,7 @@ La suite está en `e2e/profiling/` del repositorio de la app; el `README.md` de 
 | CPU en el hilo `main` frente a los demás | `/proc/<pid>/task/<pid>/stat` (el hilo `main` tiene el mismo id que el proceso) |
 | Memoria | `dumpsys meminfo`: PSS total, heap Java/Kotlin, heap nativo, gráficos y Activities vivas. RSS pico y número de hilos desde `/proc/<pid>/status` |
 | *Frames* | `dumpsys gfxinfo`: lentos (> 16 ms), congelados (> 700 ms), % de jank, p90 y p99 |
-| Peticiones a la API | Log de OkHttp en logcat (`--> GET`). Las portadas las descarga Coil y no se cuentan aquí |
+| Peticiones a la API | Un proxy en el computador, en medio del `adb reverse`, registra cada llamada al backend local. Antes se leían del log de OkHttp en logcat, que en DEV-1 pierde líneas (H-4). Las portadas las descarga Coil de otros servidores y no se cuentan |
 | ANR y cierres | `logcat -b events` (`am_anr`) y `logcat -b crash` |
 
 ```bash
@@ -72,7 +72,7 @@ Cada valor de las tablas es la **mediana de 3 corridas**. Los datos crudos está
 
 ## 4. Resultados por HU
 
-Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con HU04 y #41 integrados), en DEV-1.
+Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con HU04 y #41 integrados), en DEV-1. Las peticiones de P-HU02, P-HU03 y P-HU05 se contaron con logcat y están pendientes de confirmar con el proxy (H-4).
 
 ### P-ONB · Onboarding
 
@@ -146,39 +146,68 @@ Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con 
 
 ## 5. Antes y después de las optimizaciones
 
-Se comparan el mismo recorrido y el mismo dispositivo: `develop` antes de los cambios (commit `8921089`) frente a `feature/sp2-desempeno`. Se hace al menos en el dispositivo de gama más baja de los tres. Si DEV-2 o DEV-3 son de menor gama que DEV-1, la comparación se repite en ese teléfono.
+Se comparan el mismo recorrido y el mismo dispositivo (DEV-1): `develop` antes de los cambios (commit `8921089`) frente a `feature/sp2-desempeno`. Cada valor es la mediana de 3 corridas. Si DEV-2 o DEV-3 son de menor gama que DEV-1, la comparación se repite en ese teléfono.
 
-| Escenario | Métrica | Antes | Después (DEV-1) | Cambio esperado y por qué |
+**Lo que mejoró**
+
+| Escenario | Métrica | Antes | Después | Cambio |
 |---|---|---|---|---|
-| P-HU02 | Peticiones al abrir el mismo álbum por segunda vez | _TODO_ | **0** | Antes, 2. Con la caché, el detalle y `/collectors` no se vuelven a pedir |
-| P-HU03 | Peticiones al regresar a Artistas | _TODO_ | **0** | Antes, 2. `/musicians` y `/bands` salen de la caché |
-| P-HU05 | Peticiones al regresar a Coleccionistas | _TODO_ | **0** | Antes, 1. `/collectors` sale de la caché |
-| P-HU02 | Tiempo hasta ver el detalle la segunda vez (ms) | _TODO_ | 799 | Baja, porque no espera la red |
-| P-HU01 | CPU en el hilo `main` durante el recorrido (ms) | _TODO_ | 4 540 | Baja: el mapeo pasa a IO y el orden a Default |
-| P-HU01 | Memoria nativa / gráficos con las portadas en pantalla (MB) | _TODO_ | 18,8 / 18,7 | Baja: portadas en RGB_565, que usan 2 bytes por píxel en lugar de 4 |
-| P-HU01 | Frames lentos durante el recorrido | _TODO_ | 56 de 402 | Bajan si sale trabajo del hilo `main` |
+| P-ONB | Frames lentos (> 16 ms) | 29 | 20 | −31 % |
+| P-ONB | Frame p99 (ms) | 300 | 250 | −17 % |
+| P-ONB | Tiempo hasta ver el catálogo tras «Continuar» (ms) | 1 889 | 1 633 | −14 % |
+| P-HU01 | Frames lentos durante el deslizamiento (de ~400) | 71 | 56 | −21 % |
+| P-HU01 | CPU pico (%) | 30,6 | 27,8 | −9 % |
+| P-HU02 | Tiempo hasta ver el detalle, primera vez (ms) | 1 037 | 969 | −7 % |
+| P-HU02 | CPU pico (%) | 28,4 | 25,1 | −12 % |
+| P-HU03 | CPU pico (%) | 28,8 | 26,4 | −8 % |
+| P-HU05 | CPU pico (%) | 28,2 | 24,0 | −15 % |
+| P-HU05 | Tiempo hasta ver la lista al regresar (ms) | 997 | 700 | −30 % |
 
-La tabla completa, con todas las métricas, la genera `e2e/profiling/summarize.js` en `results/summary.md` cuando existen los dos builds del mismo modelo.
+**Lo que no cambió (dentro del ruido de ±5 %)**
+
+| Escenario | Métrica | Antes | Después |
+|---|---|---|---|
+| P-ONB | Arranque en frío (ms) | 2 766 | 2 790 |
+| Todos | Memoria total PSS al final (MB) | 113,1 – 116,7 | 113,8 – 116,1 |
+| P-HU01 | Memoria nativa / gráficos (MB) | 19,1 / 18,8 | 18,8 / 18,7 |
+| P-HU01 | CPU en el hilo `main` (ms) | 4 590 | 4 540 |
+| Todos | ANR / cierres / frames congelados | 0 / 0 / 0 | 0 / 0 / 0 |
+
+**Lo que empeoró**
+
+| Escenario | Métrica | Antes | Después | Cambio |
+|---|---|---|---|---|
+| P-HU02 | Frames con jank (%) | 10,1 | 12,9 | +29 % |
+| P-HU02 | Frame p90 (ms) | 29 | 40 | +38 % |
+| P-HU03 | Tiempo hasta ver la lista al regresar (ms) | 627 | 995 | +59 % (rango después: 585–1 055) |
+
+**Peticiones a la API:** pendiente (H-4). Con logcat, los dos builds dan 0 peticiones al abrir de nuevo el detalle o regresar a una pestaña. Pero el build «antes» no tiene caché y su código pide `GET /albums/{id}` en cada apertura, así que ese 0 muestra que logcat perdió líneas. Se vuelve a medir con el proxy.
+
+**Lectura.** En DEV-1, que es de gama media, las optimizaciones se notan sobre todo en menos frames lentos (onboarding y catálogo) y en picos de CPU más bajos en todas las HU. La memoria y el arranque no cambian de forma medible: con 4 a 6 portadas de 720 px en pantalla, pasar a RGB_565 ahorra muy poco. Lo que empeoró en P-HU02 y P-HU03 es un tiempo de pantalla de la composición, no de red, y varía mucho entre corridas. Se revisa con el build `profiling` antes de tomarlo como regresión.
+
+La tabla completa, con todas las métricas, está en `e2e/profiling/results/summary.md`.
 
 ## 6. Hallazgos y defectos
 
 | ID | Escenario | Dispositivo | Hallazgo | Issue |
 |---|---|---|---|---|
-| H-1 | P-HU04 | DEV-1 | En las 3 corridas, al tocar a Rubén Blades (`artist_item_100`) en Artistas, el toque llega a la app pero no abre el detalle. No sale la petición `GET /musicians/100` y la lista sigue en pantalla después de 20 s. En el emulador API 21, la prueba Kraken K-HU04-01 sí pasa. Falta confirmar a mano en el teléfono. Si se reproduce, es un defecto de HU04 en Android 15. Logs: `e2e/profiling/reports/fallas/despues-P-HU04-*.log` | _TODO: crear issue (`bug`, `performance`) si se confirma_ |
-| H-2 | P-ONB, P-HU02, P-HU03, P-HU05 | DEV-1 | Entre el 11 % y el 13 % de los frames tienen jank, con un p99 de entre 200 y 300 ms, concentrado en los cambios de pantalla. No hay frames congelados (> 700 ms). Puede deberse al build debug de Compose: hay que medirlo con el build `profiling` antes de abrir un issue | — |
-| H-3 | P-HU02 | DEV-1 | La segunda apertura del detalle ya no hace peticiones, pero tarda 799 ms frente a 969 ms la primera vez. Casi todo ese tiempo es de navegación y composición, no de red | — |
+| H-1 | P-HU04 | DEV-1 | Al tocar a Rubén Blades (`artist_item_100`) en Artistas, el toque llega a la app pero el detalle no abre ni sale `GET /musicians/100`. Pasó en las 3 corridas y el equipo lo confirmó a mano. En el emulador API 21, K-HU04-01 sí pasa. Se corrige en una rama aparte. Logs: `e2e/profiling/reports/fallas/despues-P-HU04-*.log` | D-06 (`bug`) |
+| H-2 | P-ONB, P-HU02, P-HU03, P-HU05 | DEV-1 | Entre el 10 % y el 13 % de los frames tienen jank, con un p99 de entre 200 y 300 ms, en los cambios de pantalla y en los dos builds. No hay frames congelados (> 700 ms). Se revisa con el build `profiling` antes de abrir un issue | — |
+| H-3 | P-HU02 | DEV-1 | La segunda apertura del detalle tarda 799 ms frente a 969 ms la primera vez. Casi todo ese tiempo es de navegación y composición, no de red | — |
+| H-4 | P-HU02, P-HU03, P-HU05 | DEV-1 | El conteo de peticiones con logcat no es confiable en este teléfono: pierde líneas de la app cuando escribe mucho (cuerpos de OkHttp). La suite ahora cuenta con un proxy en el computador (commit `cfd6537`). Falta volver a correr esos 3 escenarios en los dos builds | — (defecto de la herramienta, no de la app) |
 
 Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las etiquetas `bug` y `performance` y se enlaza aquí.
 
 ## 7. Conclusiones
 
-- **Onboarding.** El arranque en frío es de 2,8 s en debug, por debajo del umbral de 5 s de Android vitals y estable entre arranques (de 2 775 a 2 878 ms). No hay ANR ni cierres.
-- **HU01.** El catálogo se ve en 1,6 s y solo hace 1 petición. La búsqueda y el filtro son locales (0 peticiones). Durante el deslizamiento hay 3,8 % de jank y ningún frame congelado. El hilo `main` concentra la composición, pero la red corre en los hilos de OkHttp.
-- **HU02.** La caché cumple: abrir el mismo álbum por segunda vez no hace peticiones. La memoria se mantiene estable en 115,7 MB.
-- **HU03.** Músicos y bandas se piden en paralelo la primera vez y salen de la caché al regresar (0 peticiones).
-- **HU04.** No se pudo medir en DEV-1 (H-1). Queda pendiente confirmar el defecto y medir en DEV-2 y DEV-3.
-- **HU05.** La lista aparece en 1,1 s y al regresar sale de la caché (0 peticiones).
-- **General.** En DEV-1 no hubo ningún ANR ni cierre en 15 ejecuciones (5 escenarios × 3 corridas), y la memoria no crece al navegar. Para el sprint 3 quedan:
-  - completar «antes» y DEV-2/DEV-3;
-  - revisar el jank de las transiciones con el build `profiling`;
-  - resolver H-1.
+- **Onboarding.** El arranque en frío es de 2,8 s en debug, por debajo del umbral de 5 s de Android vitals, y no cambia con las optimizaciones. La entrada al catálogo es 14 % más rápida y tiene 31 % menos frames lentos.
+- **HU01.** El catálogo se ve en 1,6 s con 1 sola petición, y la búsqueda y el filtro son locales. Al deslizar hay 21 % menos frames lentos que antes y ningún frame congelado.
+- **HU02.** El detalle abre 7 % más rápido la primera vez. El jank de la pantalla subió (H-2) y se revisa con el build `profiling`.
+- **HU03.** El pico de CPU baja 8 %. El tiempo al regresar varía mucho entre corridas.
+- **HU04.** No se pudo medir en DEV-1 por el defecto D-06 (H-1). Se mide cuando se corrija.
+- **HU05.** Al regresar, la lista aparece 30 % más rápido y el pico de CPU es 15 % menor.
+- **General.** En DEV-1 no hubo ningún ANR, cierre ni frame congelado en 30 ejecuciones (5 escenarios × 3 corridas × 2 builds). La memoria se mantiene estable al navegar (1 sola Activity viva). Pendientes:
+  - confirmar la caché con el proxy (H-4);
+  - medir DEV-2 y DEV-3;
+  - revisar el jank con el build `profiling`;
+  - corregir D-06.
