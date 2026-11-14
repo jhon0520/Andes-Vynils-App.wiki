@@ -298,19 +298,59 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 
 ## 14. Resultados de ejecución y defectos
 
-_TODO: completar después de la ejecución oficial de la semana 6 con la rama del release._
+**Configuración de la ejecución**
+
+| Elemento | Valor |
+|---|---|
+| Rama | `feature/sp2-desempeno` (commit `a32ee70`): dispatchers, caché, micro-optimizaciones y la corrección D-04 |
+| Backend real | BackVynils local en Docker con datos semilla, expuesto al teléfono con `adb reverse tcp:3000 tcp:3000` (`api.base.url=http://localhost:3000/`) |
+| Backend falso | `FakeBackendRule` (MockWebServer) en `localhost` del dispositivo |
+
+**Resultados**
 
 | Fecha | Dispositivo | API | Suite | Total | Pasaron | Fallaron | Reporte |
 |---|---|---|---|---|---|---|---|
-| _TODO_ | JVM local | — | Unitarias | | | | `app/build/reports/tests/testDebugUnitTest/index.html` |
-| _TODO_ | _TODO_ | | UI de componente + E2E Compose | | | | `app/build/reports/androidTests/connected/debug/index.html` |
-| _TODO_ | _TODO_ | | Kraken | | | | `e2e/kraken/reports/` |
-| _TODO_ | JVM local | — | Lint | | | | `app/build/reports/lint-results-debug.html` |
+| 14/11/2026 | JVM local (macOS) | — | Unitarias | 91 | 91 | 0 | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| 14/11/2026 | JVM local (macOS) | — | Lint (configuración estricta) | — | 0 errores | — | `app/build/reports/lint-results-debug.html` (68 advertencias: versiones nuevas de dependencias e ícono monocromo) |
+| 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | UI de componente + E2E Compose | 70 | 70 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
+| _TODO_ | _TODO_ | | Kraken | 7 | | | `e2e/kraken/reports/` |
 | _TODO_ | 3 dispositivos físicos | | Perfilamiento | | | | [SP02 · Perfilamiento](SP02‐Perfilamiento) |
+
+El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrumentadas, `ExampleInstrumentedTest`.
+
+**Detalle de UI de componente y E2E Compose (LGN-NX3, API 35)**
+
+| Clase | Tipo | Resultado |
+|---|---|---|
+| `AlbumListContentTest` | UI de componente · HU01 | 12 / 12 |
+| `AlbumDetailContentTest` | UI de componente · HU02 | 13 / 13 |
+| `ArtistListContentTest` | UI de componente · HU03 | 7 / 7 |
+| `CollectorPickerContentTest`, `RoleSelectionContentTest` | UI de componente · ONB | 6 / 6 · 2 / 2 |
+| `HU01AlbumCatalogE2ETest` | E2E · backend real | 5 / 5 |
+| `HU01AlbumCatalogErrorE2ETest` | E2E · backend falso | 3 / 3 |
+| `HU02AlbumDetailE2ETest`, `HU02AlbumDetailCollectorE2ETest` | E2E · backend real | 5 / 5 · 1 / 1 |
+| `HU02AlbumDetailErrorE2ETest` | E2E · backend falso | 3 / 3 |
+| `HU03ArtistListE2ETest` | E2E · backend real | 3 / 3 |
+| `HU03ArtistListErrorE2ETest` | E2E · backend falso | 2 / 2 |
+| `OnboardingVisitorE2ETest`, `OnboardingCollectorE2ETest` | E2E · backend real | 2 / 2 · 2 / 2 |
+| `OnboardingCollectorErrorE2ETest` | E2E · backend falso | 3 / 3 |
+| `ExampleInstrumentedTest` | Plantilla | 1 / 1 |
+
+**Historial de ejecuciones del 14/11/2026 (LGN-NX3)**
+
+| # | Resultado | Qué pasó |
+|---|---|---|
+| 1 | 10 / 24 (detenida) | Sin `adb reverse` el teléfono no llegaba al backend local: fallaron todas las E2E con backend real y pasaron todas las de backend falso |
+| 2 | 60 / 70 | Con `adb reverse`, 10 E2E de HU01 y HU02 no encontraron el álbum «Buscando América Prueba» (defecto D-04) |
+| 3 | 11 / 11 | Solo las clases afectadas, después de corregir D-04 |
+| 4 | **70 / 70** | Suite completa en verde |
+
+La regresión del sprint 1 (HU01–HU03) sigue en verde después de los cambios de desempeño (dispatchers, caché y micro-optimizaciones). Las E2E con backend falso recorren ese mismo código y pasaron en todas las ejecuciones.
 
 **Defectos encontrados**
 
-| ID | Severidad | Casos afectados | Descripción | Issue | Estado |
+| ID | Severidad | Casos afectados | Descripción | Corrección | Estado |
 |---|---|---|---|---|---|
-| D-03 | Media | — | Algunas portadas e imágenes de artistas no cargan | [#30](https://github.com/jhon0520/Andes-Vynils-App/issues/30) | Abierto |
+| D-03 | Media | — | Algunas portadas e imágenes de artistas no cargan | — | Abierto: [#30](https://github.com/jhon0520/Andes-Vynils-App/issues/30) |
+| D-04 | Alta | E2E-HU01-01 a 05, E2E-HU02-01 a 04 y 08; K-HU01-01, K-HU01-02, K-HU02-01 y K-HU02-02 | Las pruebas buscaban el álbum de referencia por el nombre «Buscando América Prueba», que solo existe en algunos backends compartidos; en BackVynils con datos semilla (`sql/data.sql`) el álbum 100 se llama «Buscando América». | Commit `a32ee70`: Compose y Kraken ubican el álbum por su id (`album_item_100`); nuevo paso de Kraken para hacer scroll a un id. | Corregido · _TODO: crear el issue `bug` y cerrarlo con el PR_ |
 | _TODO_ | | | | | |
