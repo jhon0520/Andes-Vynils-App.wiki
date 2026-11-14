@@ -27,10 +27,13 @@
 
 ## SP02:
 
+* [Velocidad y reflexión de la estimación del sprint 1](SP02%E2%80%90Velocidad%E2%80%90y%E2%80%90estimaci%C3%B3n)
 * [Diseño arquitectónico](SP02%E2%80%90Arquitectura)
 * [Estrategia de pruebas](SP02%E2%80%90Estrategia%E2%80%90de%E2%80%90pruebas)
-* [Micro-optimizaciones](SP02%E2%80%90Micro%E2%80%90optimizaciones)
+* [Resultados de pruebas](SP02%E2%80%90Estrategia%E2%80%90de%E2%80%90pruebas#14-resultados-de-ejecución-y-defectos)
+* [Micro-optimizaciones, ANR y memoria](SP02%E2%80%90Micro%E2%80%90optimizaciones)
 * [Perfilamiento](SP02%E2%80%90Perfilamiento)
+* Actas de reunión: [Semana 5](SP02%E2%80%90Acta%E2%80%90Semana%E2%80%905) · [Semana 6](SP02%E2%80%90Acta%E2%80%90Semana%E2%80%906)
 
 >
 <details>
