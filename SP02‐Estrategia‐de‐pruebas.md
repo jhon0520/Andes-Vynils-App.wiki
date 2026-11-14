@@ -171,7 +171,7 @@ Por funcionalidad: regresión HU01–HU03 20 % · HU04 20 % · HU05 15 % · onbo
 (cd e2e/kraken && npx kraken-node run)   # Kraken, con el APK de distributions/ instalado
 ```
 
-Perfilamiento: Android Studio › *Profiler* › *Profile 'app' as profileable* (Live Telemetry, Track Memory Consumption, Capture System Activities) y *App Inspection* › *Network Inspector*.
+Perfilamiento: `e2e/profiling/build-apks.sh` y `e2e/profiling/run-profiling.sh <antes|despues>`. Kraken repite los recorridos y `adb` mide arranque, CPU, memoria, *frames*, peticiones y ANR (ver [Perfilamiento › Cómo se tomaron las medidas](SP02‐Perfilamiento#3-cómo-se-tomaron-las-medidas)). El Profiler de Android Studio (*System Trace*, asignaciones) queda como complemento.
 
 ## 10. Criterios de entrada y salida
 
@@ -249,7 +249,7 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | Peticiones de red por recorrido | App Inspection › *Network Inspector* | Volver a una pantalla ya cargada no genera peticiones (caché) |
 | Tiempo hasta ver los datos | Cronómetro sobre la grabación (System Trace) | Se registra; no tiene umbral fijo |
 
-**Cómo se mide.** En cada dispositivo se instala la app con «Profile 'app' as profileable» (sin depurador adjunto) y se ejecuta el mismo recorrido por HU, descrito en [Perfilamiento › Escenarios](SP02‐Perfilamiento#2-escenarios). Cada recorrido se graba dos veces: **antes** (código de `develop` previo a los cambios, commit `8921089`) y **después** (rama `feature/sp2-desempeno`). Así se comparan los efectos de los dispatchers, la caché y las micro-optimizaciones.
+**Cómo se mide.** En cada dispositivo, la suite automatizada `e2e/profiling` (Kraken + `adb`) ejecuta 3 veces el mismo recorrido por HU, descrito en [Perfilamiento › Escenarios](SP02‐Perfilamiento#2-escenarios), y reporta la mediana. Cada recorrido se graba dos veces: **antes** (código de `develop` previo a los cambios, commit `8921089`) y **después** (rama `feature/sp2-desempeno`). Así se comparan los efectos de los dispatchers, la caché y las micro-optimizaciones.
 
 **En qué dispositivos.** 3 teléfonos físicos de gamas y versiones de Android distintas (fragmentación), listados en [Perfilamiento › Dispositivos](SP02‐Perfilamiento#1-dispositivos).
 
@@ -329,7 +329,8 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | 14/11/2026 | JVM local (WSL, rama `feature/hu04-detalle-artista`) | — | Unitarias con HU04 | 106 | 106 | 0 | `app/build/reports/tests/testDebugUnitTest/index.html` |
 | 14/11/2026 | Emulador Lollipop | 21 (Android 5.0.2) | UI de componente + E2E Compose, suite completa con HU04 (backend local) | 84 | 84 | 0 | `am instrument -r` sobre los APK de debug y de pruebas de la rama `feature/hu04-detalle-artista` |
 | 14/11/2026 | Emulador Lollipop | 21 (Android 5.0.2) | Kraken, todos los escenarios con K-HU04-01 (backend local) | 8 escenarios (107 pasos) | 8 | 0 | `e2e/kraken/reports/<id>/index.html` (un reporte por escenario) |
-| _TODO_ | 3 dispositivos físicos | | Perfilamiento | | | | [SP02 · Perfilamiento](SP02‐Perfilamiento) |
+| 14/11/2026 | LGN-NX3 (físico, DEV-1) | 35 (Android 15) | Perfilamiento, build «después» (3 corridas) | 6 escenarios | 5 | 1 (P-HU04, hallazgo H-1) | [SP02 · Perfilamiento](SP02‐Perfilamiento) · `e2e/profiling/results/summary.md` |
+| _TODO_ | DEV-2 y DEV-3 (físicos) | | Perfilamiento | | | | [SP02 · Perfilamiento](SP02‐Perfilamiento) |
 
 El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrumentadas, `ExampleInstrumentedTest`.
 
