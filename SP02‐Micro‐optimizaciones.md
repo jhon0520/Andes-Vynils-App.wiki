@@ -8,6 +8,7 @@ Prácticas de desempeño aplicadas a la app para las 5 HU de las iteraciones 1 y
 | [B. Memoria y caché](#b-memoria-y-caché) | Caché en memoria en los repositorios, caché de imágenes y liberación con `onTrimMemory` | `feature/sp2-desempeno` |
 | [C. Micro-optimizaciones de código](#c-micro-optimizaciones-de-código) | Ciclos indexados, estructuras sin *boxing*, trabajo fuera de los ciclos | `feature/sp2-desempeno` |
 | [D. Tamaño del APK y Lint](#d-tamaño-del-apk-y-lint) | R8, reducción de recursos y Lint estricto | `feature/micro-optimizaciones` (PR #31) |
+| [E. Ajustes de rendimiento del cierre del sprint](#e-ajustes-de-rendimiento-del-cierre-del-sprint) | Filtros fuera del hilo principal, búsqueda precalculada, caché de HU04, `RUNNING_CRITICAL`, StrictMode y build de *profiling* | `feature/sp2-rendimiento` |
 
 El efecto medido de cada parte está en [SP02 · Perfilamiento › Antes y después](SP02‐Perfilamiento#5-antes-y-después-de-las-optimizaciones).
 
@@ -186,3 +187,50 @@ _Adjuntar capturas del reporte HTML de Lint antes y después._
 
 - [ ] Ejecutar el APK release (con R8) en un emulador y revisar que HU01, HU02 y HU03 cargan datos del API. R8 puede quitar clases que se usan por reflexión; Retrofit, kotlinx.serialization y Hilt traen sus propias reglas, pero hay que confirmarlo en ejecución.
 - [ ] Ejecutar la app en un emulador con **API 21** y pasar las pruebas E2E.
+
+---
+
+## E. Ajustes de rendimiento del cierre del sprint
+
+Rama: `feature/sp2-rendimiento`, construida sobre las partes A–C (no las reemplaza). Fuente en el repo: `docs/performance/micro-optimizaciones.md`; guía de medición: `docs/performance/README.md`.
+
+Medido el 2026-11-14 en un MacBook Pro Intel (lint, tamaño de APK, pruebas) y en el emulador `Pixel_3a_API_30_x86` contra BackVynils local (peticiones, StrictMode, `send-trim-memory`). CPU, memoria y *frames* por dispositivo van en [SP02 · Perfilamiento](SP02‐Perfilamiento).
+
+### Resumen de evidencia
+
+| Evidencia | Resultado |
+|---|---|
+| `./gradlew lint` | 0 errores; solo avisos de versión de dependencias (`GradleDependency`, `NewerVersionAvailable`, `AndroidGradlePluginVersion`) y `MonochromeLauncherIcon` |
+| Pruebas | 115 unitarias y 84 instrumentadas en verde (emulador API 30, backend local) |
+| APK que se perfila | 2,6 MB (`app-profiling.apk`, R8 + `shrinkResources`), frente a 12,1 MB del `app-debug.apk` |
+| Reabrir el mismo artista (HU04) | 1 × `/musicians/{id}` o `/bands/{id}` y 1 × `/performerprizes` en la sesión; la segunda apertura no pide nada (pruebas de repositorio con llamadas contadas) |
+| Reabrir un álbum tras `adb shell am send-trim-memory com.dev.wine.music.app RUNNING_CRITICAL` | Vuelve a pedir `/albums/{id}` y `/collectors`, sin errores: la caché se vació |
+| Violaciones de StrictMode (disco/red en el hilo principal) en HU01 y HU04 | 0 |
+| ANR en los recorridos | 0 |
+
+### Cambios
+
+| # | Problema | Cambio | Archivos | Herramienta / verificación |
+|---|---|---|---|---|
+| E1 | Filtrar por búsqueda, género o tipo corría en el hilo principal en cada tecla o cambio de filtro: `combine` se ejecuta en el contexto de quien recolecta (`viewModelScope`, es decir, `main`) | `combine(...).flowOn(defaultDispatcher)` antes de `stateIn`; la pantalla sigue recolectando en `main` | `AlbumListViewModel`, `ArtistListViewModel`, `CollectorPickerViewModel` | `AlbumListViewModelTest` comprueba con `RecordingDispatcher` que el filtro pasa por el dispatcher Default; *System Trace* en el profiling |
+| E2 | La búsqueda de HU01 normalizaba (Unicode NFD + regex) el nombre de cada álbum y de cada intérprete **en cada tecla** | `SearchableAlbum`: el texto normalizado se calcula una vez por álbum al cargar el catálogo (en `defaultDispatcher`); en cada tecla solo se normaliza la consulta y se hace `contains` | `AlbumListViewModel.kt` | Mismas pruebas de búsqueda en verde («ruben» encuentra «Rubén»); CPU del recorrido HU01 |
+| E3 | Cada apertura del detalle de artista (HU04) pedía otra vez el artista y el catálogo completo de premios | `RepositoryCache` guarda los detalles en dos `LruCache` de 20 (músicos y bandas por separado, porque pueden compartir id) y la lista de premios; `invalidateArtists()` para las HU de escritura (HU12, HU14, HU15) | `RepositoryCache.kt`, `ArtistRepositoryImpl.kt` | `ArtistRepositoryImplTest`: *reopening an artist answers from the cache without calling the api*, *a musician and a band with the same id are cached apart*, *the prize catalog is fetched once*, *after invalidating artists the detail and prizes are fetched again* |
+| E4 | `onTrimMemory` solo liberaba la caché con la app en segundo plano; con la app al frente y el sistema a punto de matar procesos no hacía nada | También con `TRIM_MEMORY_RUNNING_CRITICAL`; `clear()` vacía álbumes, artistas, premios y coleccionistas | `WineMusicApp.kt`, `RepositoryCache.kt` | `adb shell am send-trim-memory com.dev.wine.music.app RUNNING_CRITICAL` y reabrir un álbum: vuelve a la red; `RepositoryCacheTest` |
+| E5 | Sin detector de trabajo de disco o red en el hilo principal | `StrictMode` solo en debug (hilo: `detectAll`; VM: closables, SQLite, activities filtradas) con `penaltyLog` | `WineMusicApp.kt` | `adb logcat -s StrictMode`: 0 violaciones en HU01 y HU04 |
+| E6 | Se perfilaba el build debug: Compose sin optimizar y logging HTTP `BODY`, que copia cada respuesta en memoria, inflan CPU, memoria y *jank* | Build type `profiling` (`initWith(release)`: R8, `shrinkResources`, logging `NONE`), con `<profileable android:shell="true">` y firmado con la clave debug | `app/build.gradle.kts`, `app/src/profiling/AndroidManifest.xml` | `./gradlew installProfiling`; `device.txt` muestra `debuggable: no` |
+| E7 | Cada integrante medía a su manera | `scripts/perf-capture.sh`: arranque en frío (3 veces y mediana), `gfxinfo`, `meminfo`, CPU y ANR por HU en `docs/performance/results/<dispositivo>/` | `scripts/perf-capture.sh`, `docs/performance/README.md` | Probado en el emulador API 30 (solo para validar el script; sus números no entran al reporte) |
+| E8 | `CollectorListViewModel` (HU05) no tenía pruebas unitarias | `CollectorListViewModelTest` | `app/src/test/.../ui/collector/` | `./gradlew test` |
+
+> **Pestañas:** volver a Álbumes, Artistas o Coleccionistas no repite peticiones porque Navigation conserva el ViewModel de cada pestaña. La caché del repositorio aporta cuando se crea un ViewModel nuevo (cada detalle, el onboarding y HU05 compartiendo `/collectors`, HU02 nombrando a los autores de las reseñas) o después de que Android destruye el ViewModel.
+
+> **«Reintentar»:** no hizo falta un `forceRefresh`. La caché solo guarda respuestas exitosas, así que después de un error «Reintentar» siempre vuelve a la red.
+
+### Lo que se decidió no hacer
+
+| Idea | Por qué no |
+|---|---|
+| LeakCanary | El APK que se entrega en `distributions/` es el debug; LeakCanary agregaría un segundo ícono «Leaks» y notificaciones a la app que revisan los evaluadores. Las fugas se revisan con el *heap dump* del Profiler (filtro de activities filtradas) |
+| SonarQube / SonarCloud | Opcional según el enunciado («Lint de Android u otras herramientas»). Requiere crear el proyecto en SonarCloud con la cuenta del equipo |
+| Room / caché en disco de los datos | La caché en memoria cubre el objetivo (no repetir peticiones en la sesión) sin una dependencia grande ni un esquema que mantener |
+| Actualizar dependencias por los avisos de lint | Son avisos de versión, no de rendimiento; subir Compose o AGP a mitad de sprint arriesga las pruebas. Se planea para el inicio del sprint 3 |
+| Perfilar en emuladores o `docker-android` | El enunciado pide 3 dispositivos físicos; en el emulador sin ventana HU01 dio 95,7 % de *frames* lentos por el render por software (ver `docs/performance/README.md` §5) |
