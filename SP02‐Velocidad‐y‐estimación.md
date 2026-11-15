@@ -9,7 +9,7 @@
 | [HU01 · Catálogo de álbumes](HU01-‐-Consultar-catálogo-de-álbumes) | 5 | Jesús Quesada | 31/10/2026 19:11 | [#19](https://github.com/jhon0520/Andes-Vynils-App/pull/19) | 08/11/2026 | 12 horas | Terminada |
 | [HU02 · Detalle de álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum) | 5 | Jhon Linares | 01/11/2026 12:49 | [#21](https://github.com/jhon0520/Andes-Vynils-App/pull/21), [#22](https://github.com/jhon0520/Andes-Vynils-App/pull/22) | 01/11/2026 | 12 horas | Terminada |
 | [HU03 · Listado de artistas](HU03-‐-Consultar-el-listado-de-artistas) | 5 | Nicolás Zambrano | 31/10/2026 20:13 | [#20](https://github.com/jhon0520/Andes-Vynils-App/pull/20) | 01/11/2026 | 12 horas | Terminada |
-| **Total** | **15** | | | | | _TODO_ | **15 de 15 puntos** |
+| **Total** | **15** | | | | | 36 | **15 de 15 puntos** |
 
 Fechas en hora de Colombia, tomadas de GitHub (fecha de *merge* de cada PR a `develop`). Las horas reales las completa cada responsable.
 
