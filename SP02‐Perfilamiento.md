@@ -126,10 +126,16 @@ Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con 
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver el detalle (ms) | No medido (H-1) | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | No medido (H-1) | _TODO_ | _TODO_ |
-| Memoria al final (MB) | No medido (H-1) | _TODO_ | _TODO_ |
-| ANR | 0 (sin cierres) | _TODO_ | _TODO_ |
+| Tiempo hasta ver el detalle del músico / de la banda (ms) | 989 / 834 | _TODO_ | _TODO_ |
+| Tiempo hasta ver un álbum desde el detalle del artista (ms) | 791 | _TODO_ | _TODO_ |
+| Peticiones al abrir músico / álbum / banda (proxy) | 2 (`/musicians/100`, `/performerprizes`) / 2 (`/albums/100`, `/collectors`) / 1 (`/bands/101`) | _TODO_ | _TODO_ |
+| CPU pico / promedio (%) | 23,6 / 4,6 | _TODO_ | _TODO_ |
+| CPU en `main` / en otros hilos (ms) | 5 910 / 4 070 | _TODO_ | _TODO_ |
+| Memoria total (PSS) al final (MB) | 115,9 | _TODO_ | _TODO_ |
+| Frames lentos / congelados (de 334) | 46 / 0 (jank 9,4 %, p90 25 ms) | _TODO_ | _TODO_ |
+| ANR | 0 | _TODO_ | _TODO_ |
+
+En P-HU04 los toques medidos son toques reales (`adb shell input tap`, ver H-1), así que el tiempo no incluye el clic de Appium (unos 50 ms) que sí incluyen los demás escenarios.
 
 ### P-HU05 · Listado de coleccionistas
 
@@ -191,7 +197,7 @@ La tabla completa, con todas las métricas, está en `e2e/profiling/results/summ
 
 | ID | Escenario | Dispositivo | Hallazgo | Issue |
 |---|---|---|---|---|
-| H-1 | P-HU04 | DEV-1 | Al tocar a Rubén Blades (`artist_item_100`) en Artistas, el toque llega a la app pero el detalle no abre ni sale `GET /musicians/100`. Pasó en las 3 corridas y el equipo lo confirmó a mano. En el emulador API 21, K-HU04-01 sí pasa. Se corrige en una rama aparte. Logs: `e2e/profiling/reports/fallas/despues-P-HU04-*.log` | D-06 (`bug`) |
+| H-1 | P-HU04 | DEV-1 | En la suite de perfilamiento, el clic de Appium sobre la fila de Rubén Blades (`artist_item_100`) llegaba a la app pero no abría el detalle. **No es un defecto de HU04:** con un toque real (`adb shell input tap`, script `e2e/profiling/diagnose-hu04.sh`) el detalle abre, y la prueba Kraken K-HU04-01 pasa en el mismo teléfono (8/8 escenarios, 14/11/2026). No se identificó por qué solo fallaba dentro del perfilamiento. Corrección: los toques medidos del perfilamiento usan `adb shell input tap` (rama `fix/D-06-hu04-detalle-artista`, commit `ce2ea35`). Con eso P-HU04 pasa en las 3 corridas | D-06 · corregido en la prueba |
 | H-2 | P-ONB, P-HU02, P-HU03, P-HU05 | DEV-1 | Entre el 10 % y el 13 % de los frames tienen jank, con un p99 de entre 200 y 300 ms, en los cambios de pantalla y en los dos builds. No hay frames congelados (> 700 ms). Se revisa con el build `profiling` antes de abrir un issue | — |
 | H-3 | P-HU02 | DEV-1 | La segunda apertura del detalle tarda 799 ms frente a 969 ms la primera vez. Casi todo ese tiempo es de navegación y composición, no de red | — |
 | H-4 | P-HU02, P-HU03, P-HU05 | DEV-1 | El conteo de peticiones con logcat no es confiable en este teléfono: pierde líneas de la app cuando escribe mucho (cuerpos de OkHttp). La suite ahora cuenta con un proxy en el computador (commit `cfd6537`). Falta volver a correr esos 3 escenarios en los dos builds | — (defecto de la herramienta, no de la app) |
@@ -204,10 +210,9 @@ Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las eti
 - **HU01.** El catálogo se ve en 1,6 s con 1 sola petición, y la búsqueda y el filtro son locales. Al deslizar hay 21 % menos frames lentos que antes y ningún frame congelado.
 - **HU02.** El detalle abre 7 % más rápido la primera vez. El jank de la pantalla subió (H-2) y se revisa con el build `profiling`.
 - **HU03.** El pico de CPU baja 8 %. El tiempo al regresar varía mucho entre corridas.
-- **HU04.** No se pudo medir en DEV-1 por el defecto D-06 (H-1). Se mide cuando se corrija.
+- **HU04.** El detalle del músico abre en 1,0 s y el de la banda en 0,8 s, con 1 o 2 peticiones cada uno y la memoria estable (115,9 MB). El fallo inicial era de la prueba, no de la app (H-1). No hay comparación antes/después porque el build «antes» no tiene esta HU.
 - **HU05.** Al regresar, la lista aparece 30 % más rápido y el pico de CPU es 15 % menor.
-- **General.** En DEV-1 no hubo ningún ANR, cierre ni frame congelado en 30 ejecuciones (5 escenarios × 3 corridas × 2 builds). La memoria se mantiene estable al navegar (1 sola Activity viva). Pendientes:
+- **General.** En DEV-1 no hubo ningún ANR, cierre ni frame congelado en 33 ejecuciones (5 escenarios × 3 corridas × 2 builds, más P-HU04 × 3). La memoria se mantiene estable al navegar (1 sola Activity viva). Pendientes:
   - confirmar la caché con el proxy (H-4);
   - medir DEV-2 y DEV-3;
   - revisar el jank con el build `profiling`;
-  - corregir D-06.
