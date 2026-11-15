@@ -327,6 +327,82 @@ classDiagram
 | Datos | Ficha completa | `artist_detail`, `artist_detail_body`, `artist_image_band` / `artist_image_musician`, `artist_name`, `artist_facts`, `artist_description`, `member_item_{id}`, `artist_band`, `artist_albums`, `artist_album_{id}`, `artist_prizes`, `prize_item_{id}`, `back_button` |
 | Secciones vacías | Mensaje en la sección | `artist_members_empty`, `artist_band_empty`, `artist_albums_empty`, `artist_prizes_empty` |
 
+### HU05 · Listado de coleccionistas
+
+```mermaid
+classDiagram
+    direction TB
+    class CollectorListScreen {
+        <<Composable>>
+        +CollectorListScreen(onCollectorClick, viewModel)
+        +CollectorListContent(uiState, onQueryChange, onCollectorClick, onRetry)
+    }
+    class CollectorListViewModel {
+        <<HiltViewModel>>
+        -getCollectors: GetCollectorsUseCase
+        -savedStateHandle: SavedStateHandle
+        -defaultDispatcher: CoroutineDispatcher
+        +uiState: StateFlow~CollectorListUiState~
+        +loadCollectors()
+        +onQueryChange(value)
+    }
+    class CollectorListUiState {
+        <<Immutable>>
+        +collectors: UiState~List~Collector~~
+        +totalCount: Int
+        +query: String
+    }
+    class CollectorSearch {
+        <<ui.collector · funciones>>
+        +List~Collector~.filterBy(query)
+        +collectorInitials(name)
+        +String.normalizedForSearch()
+    }
+    class GetCollectorsUseCase {
+        +invoke() List~Collector~
+    }
+    class CollectorRepository {
+        <<interface>>
+        +getCollectors() List~Collector~
+    }
+    class CollectorRepositoryImpl {
+        -api: CollectorApi
+        -cache: RepositoryCache
+    }
+    class CollectorApi {
+        <<Retrofit>>
+        +getCollectors() List~CollectorDto~
+    }
+    CollectorListScreen ..> CollectorListViewModel : collectAsStateWithLifecycle
+    CollectorListViewModel ..> CollectorListUiState : emits
+    CollectorListViewModel ..> CollectorSearch : filterBy
+    CollectorListScreen ..> CollectorSearch : collectorInitials
+    CollectorPickerViewModel ..> CollectorSearch : shared with the onboarding
+    CollectorListViewModel ..> GetCollectorsUseCase
+    GetCollectorsUseCase ..> CollectorRepository
+    CollectorRepositoryImpl ..|> CollectorRepository
+    CollectorRepositoryImpl ..> CollectorApi
+```
+
+**Cómo se arma la lista**
+
+| Paso | Clase | Qué hace |
+|---|---|---|
+| 1. Cargar | `CollectorListViewModel` | En `init` llama a `GetCollectorsUseCase` (`GET /collectors` en IO, ordenado por nombre). `CollectorRepositoryImpl` guarda la lista en `RepositoryCache`, así que volver a la pestaña no repite la petición. |
+| 2. Buscar | `CollectorListViewModel` | `combine` de la lista cargada y la consulta. `filterBy` busca en nombre y correo sin distinguir mayúsculas ni tildes, sobre la lista en memoria (sin llamadas al servicio) y en el dispatcher Default. La consulta vive en `SavedStateHandle` y sobrevive a la rotación. |
+| 3. Pintar | `CollectorListContent` | Buscador redondeado con ✕ para limpiar, y filas con avatar de iniciales (`collectorInitials`), nombre, correo y chevron. `totalCount` distingue un backend vacío de una búsqueda sin coincidencias. |
+| 4. Abrir | `CollectorListScreen` | Tocar una fila envía su id por `onCollectorClick`. La navegación al detalle queda pendiente para HU06 (`// TODO` en `WineMusicNavHost`). |
+
+La búsqueda y las iniciales estaban dentro de `CollectorPickerViewModel`. Se movieron a `ui/collector/CollectorSearch.kt` para que «¿Quién eres?» y HU05 usen la misma lógica.
+
+| Estado | Lo que ve el usuario | `testTag` |
+|---|---|---|
+| Cargando | Indicador de carga | `loading_view` |
+| Error de red o del servidor | Mensaje según `ErrorType` y «Reintentar» | `error_view`, `retry_button` |
+| Sin coleccionistas | Estado vacío | `empty_view` |
+| Búsqueda sin coincidencias | «No encontramos coleccionistas para «…»» y «Limpiar búsqueda» | `no_results_view`, `clear_search_button` |
+| Datos | Buscador y lista | `collectors_search`, `collectors_search_clear_button`, `collectors_list`, `collector_item_{id}` |
+
 ---
 
 ## Navegación
@@ -348,7 +424,8 @@ flowchart LR
     A <-- "bottom bar" --> R["ArtistsRoute<br/>HU03 Artists"]
     R -- "taps an artist" --> AD["ArtistDetailRoute(artistId, type)<br/>HU04 Artist detail"]
     AD -- "taps an album" --> D
-    A <-- "bottom bar" --> C["CollectorsRoute"]
+    A <-- "bottom bar" --> C["CollectorsRoute<br/>HU05 Collectors"]
+    C -. "taps a collector (HU06, pending)" .-> CD["CollectorDetailRoute"]
     A -. "session == null (process death)" .-> RS
 ```
 
@@ -434,6 +511,38 @@ sequenceDiagram
     Note over VM,B: GET /musicians/100 fails → Error with "Reintentar" (404 → "no encontrado"). If only /performerprizes or /bands fail, the artist still shows
 ```
 
+### HU05 · Buscar un coleccionista
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant CL as CollectorListScreen
+    participant VM as CollectorListViewModel
+    participant UC as GetCollectorsUseCase
+    participant R as CollectorRepositoryImpl
+    participant B as BackVynils
+
+    U->>CL: taps the "Coleccionistas" tab
+    CL->>VM: hiltViewModel() · init
+    VM-->>CL: Loading
+    VM->>UC: invoke()
+    UC->>R: getCollectors()
+    alt first time
+        R->>B: GET /collectors
+        B-->>R: 200 · collectors
+    else already loaded
+        R-->>UC: from RepositoryCache
+    end
+    UC-->>VM: List<Collector> sorted by name
+    VM-->>CL: Success (all collectors)
+    U->>CL: types "monsalve"
+    CL->>VM: onQueryChange("monsalve")
+    VM-->>CL: filtered list (Default dispatcher, no API call)
+    U->>CL: taps "Jaime Monsalve"
+    CL->>CL: onCollectorClick(101) · detail pending (HU06)
+    Note over VM,B: GET /collectors fails → Error with "Reintentar"; empty response → empty view
+```
+
 ---
 
 ## Pruebas del sprint para el onboarding
@@ -458,6 +567,15 @@ Como la app ahora siempre abre en el onboarding, las E2E de HU01–HU03 empiezan
 
 Los artistas y álbumes semilla se buscan por su id (`artist_item_100`, `artist_album_100`), no por su nombre, igual que el álbum de referencia de HU01 y HU02.
 
+## Pruebas del sprint para HU05
+
+| Nivel | Clases |
+|---|---|
+| Unitarias | `CollectorListViewModelTest` (orden, búsqueda por nombre y por correo, sin coincidencias, limpiar, sin nuevas llamadas al buscar, consulta restaurada de `SavedStateHandle`, error y reintento, backend vacío), `CollectorSearchTest` (iniciales y búsqueda sin tildes) |
+| Compose (sin backend) | `CollectorListContentTest` |
+| E2E (Compose sobre `MainActivity`) | `HU05CollectorListE2ETest` (backend real), `HU05CollectorListErrorE2ETest` (sin red y reintento, lista vacía con `FakeBackendRule`) |
+| Kraken | `HU05-collector-list.feature` |
+
 ---
 
 ## Trazabilidad
@@ -467,6 +585,7 @@ Los artistas y álbumes semilla se buscan por su id (`artist_item_100`, `artist_
 | Selección de rol | `RoleSelectionScreen` · `RoleSelectionViewModel` | `SelectVisitorUseCase` | `SessionRepository.selectVisitor()` | — | `RoleSelectionRoute` |
 | Perfil de coleccionista | `CollectorPickerScreen` · `CollectorPickerViewModel` | `GetCollectorsUseCase`, `SelectCollectorUseCase` | `CollectorRepository.getCollectors()` · `CollectorApi.getCollectors()`; `SessionRepository.selectCollector()` | `GET /collectors` | `CollectorPickerRoute` |
 | Sesión en toda la app | `MainScreen` · `SessionViewModel` | `ObserveSessionUseCase` | `SessionRepository.session` | — | `OnboardingGraph` |
+| HU05 Listado de coleccionistas | `CollectorListScreen` · `CollectorListViewModel` | `GetCollectorsUseCase` | `CollectorRepository.getCollectors()` · `CollectorApi.getCollectors()` | `GET /collectors` (desde la caché al volver a la pestaña) | `CollectorsRoute` |
 | HU04 Detalle de artista | `ArtistDetailScreen` · `ArtistDetailViewModel` | `GetArtistDetailUseCase` | `ArtistRepository.getArtist(id, type)`, `getBands()`, `getPerformerPrizes()` · `ArtistApi.getMusician(id)`, `getBand(id)`, `getPerformerPrizes()` | `GET /musicians/{id}`, `GET /bands/{id}`, `GET /performerprizes` (y `GET /bands` si no está en caché) | `ArtistDetailRoute(artistId, type)` |
 
 La documentación técnica completa está en [`docs/App-technical-documentation.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/docs/App-technical-documentation.md) (sección «Habilitador transversal: selección de perfil»).

@@ -36,7 +36,7 @@ Vinilos – *Wine Music* (`com.dev.wine.music.app`), release del sprint 2. `minS
 | HU02 | [Detalle de álbum](HU02-‐-Consultar-la-información-detallada-de-un-álbum) | `AlbumDetailScreen` | `GET /albums/{id}`, `GET /collectors` | Regresión + desempeño | Jhon Linares |
 | HU03 | [Listado de artistas](HU03-‐-Consultar-el-listado-de-artistas) | `ArtistListScreen` | `GET /musicians`, `GET /bands` | Regresión + desempeño | Nicolás Zambrano |
 | HU04 | [Detalle de artista](HU04-‐-Consultar-la-información-detallada-de-un-artista) | `ArtistDetailScreen` | `GET /musicians/{id}`, `GET /bands/{id}`, `GET /performerprizes` | **Nueva** + desempeño | Juan Martín Santos |
-| HU05 | [Listado de coleccionistas](HU05-‐-Consultar-listado-de-coleccionistas) | `CollectorListScreen` | `GET /collectors` | **Nueva** + desempeño | _TODO: según el tablero_ |
+| HU05 | [Listado de coleccionistas](HU05-‐-Consultar-listado-de-coleccionistas) | `CollectorListScreen` | `GET /collectors` | **Nueva** + desempeño | Nicolás Zambrano |
 | ONB | Selección de perfil (visitante o coleccionista) | `RoleSelectionScreen`, `CollectorPickerScreen` | `GET /collectors` | Nueva (habilitador transversal) | Jhon Linares |
 | PERF | Desempeño: dispatchers (ANR), caché (memoria), micro-optimizaciones | Todas | — | Nueva (no funcional) | Equipo |
 
@@ -226,15 +226,20 @@ Kraken **K-HU04-01** (`HU04-artist-detail.feature`) recorre el camino principal:
 
 ### HU05 · Listado de coleccionistas
 
-_TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuando estén implementadas._
+Los coleccionistas semilla son Manolo Bellon (`manollo@caracol.com.co`, id 100) y Jaime Monsalve (`jmonsalve@rtvc.com.co`, id 101).
 
-| ID | Escenario | Dado / Cuando / Entonces | Backend |
-|---|---|---|---|
-| E2E-HU05-01 | Ver coleccionistas | **Dado** coleccionistas en el backend, **cuando** abro la pestaña Coleccionistas, **entonces** veo cada uno con sus iniciales, nombre y correo | Real |
-| E2E-HU05-02 | Buscar por nombre o correo | **Dado** la lista cargada, **cuando** escribo «bellon», **entonces** solo veo los que coinciden, sin nuevas llamadas al servicio | Real |
-| E2E-HU05-03 | Sin resultados | **Dado** una búsqueda sin coincidencias, **entonces** veo «sin resultados» | Real |
-| E2E-HU05-04 | Error y reintento | **Dado** que `/collectors` responde 500, **entonces** veo el error, y «Reintentar» carga la lista | Falso |
-| E2E-HU05-05 | Sin coleccionistas | **Dado** que `/collectors` responde vacío, **entonces** veo el estado vacío | Falso |
+| ID | Escenario | Dado / Cuando / Entonces | Backend | Prueba |
+|---|---|---|---|---|
+| E2E-HU05-01 | Ver coleccionistas | **Dado** coleccionistas en el backend, **cuando** abro la pestaña Coleccionistas, **entonces** veo cada uno con su nombre y correo | Real | `HU05CollectorListE2ETest.listShowsTheCollectorsWithTheirEmail` |
+| E2E-HU05-02 | Buscar por nombre | **Dado** la lista cargada, **cuando** escribo «monsalve», **entonces** solo veo a Jaime Monsalve | Real | `HU05CollectorListE2ETest.searchByNameKeepsOnlyTheMatchingCollector` |
+| E2E-HU05-03 | Buscar por correo | **Dado** la lista cargada, **cuando** escribo «caracol», **entonces** solo veo a Manolo Bellon | Real | `HU05CollectorListE2ETest.searchByEmailFindsTheCollector` |
+| E2E-HU05-04 | Sin resultados y limpiar | **Dado** una búsqueda sin coincidencias, **entonces** veo «sin resultados», y «Limpiar búsqueda» vuelve a mostrar a todos | Real | `HU05CollectorListE2ETest.searchWithoutMatchesShowsTheMessageAndClearShowsEveryoneAgain` |
+| E2E-HU05-05 | Sin conexión y reintento | **Dado** que `/collectors` no responde, **entonces** veo «No hay conexión…», y «Reintentar» carga la lista | Falso | `HU05CollectorListErrorE2ETest.networkErrorShowsTheNoConnectionMessageAndRetryLoadsTheCollectors` |
+| E2E-HU05-06 | Sin coleccionistas | **Dado** que `/collectors` responde vacío, **entonces** veo el estado vacío | Falso | `HU05CollectorListErrorE2ETest.noCollectorsShowsTheEmptyView` |
+
+Que la búsqueda no llama al servicio se verifica en la unitaria `CollectorListViewModelTest` y en el perfilamiento (P-HU05, punto de control «buscar»). Las iniciales, la ✕ del buscador y que tocar una fila envía su id se verifican en `CollectorListContentTest`.
+
+Kraken **K-HU05-01** (`HU05-collector-list.feature`) recorre: pestaña Coleccionistas → buscar por nombre → buscar por correo → búsqueda sin coincidencias → limpiar.
 
 ## 12. Análisis de desempeño
 
@@ -257,7 +262,7 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 
 ## 13. Inventario de pruebas
 
-### Unitarias (`app/src/test`) · 106 pruebas
+### Unitarias (`app/src/test`) · 124 pruebas
 
 | ID | Alcance | Qué verifica | Pruebas | Archivo |
 |---|---|---|---|---|
@@ -271,9 +276,10 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | U-19 | HU04 | Detalle de músico y banda (fecha según el tipo, integrantes, álbumes, ids de premios), premios con nombre y organización, bandas desde la caché de artistas | 4 | `ArtistRepositoryImplTest` |
 | U-20 | HU04 | Premios cruzados por id, banda del músico, discografía de más antiguo a más nuevo, banda sin banda propia, la ficha se muestra aunque fallen premios o bandas | 6 | `GetArtistDetailUseCaseTest` |
 | U-21 | HU04 | Carga por id y tipo de la ruta, error de red, 404, reintento | 5 | `ArtistDetailViewModelTest` |
-| U-HU05 | HU05 | _TODO: pruebas de la HU_ | _TODO_ | _TODO_ |
+| U-22 | HU05 | Orden por nombre, búsqueda por nombre y por correo sin tildes, sin coincidencias, limpiar, sin nuevas llamadas al buscar, consulta restaurada, error con reintento y backend vacío | 9 | `CollectorListViewModelTest` |
+| U-23 | HU05 · ONB | Iniciales y búsqueda compartidas por HU05 y «¿Quién eres?» | 2 | `CollectorSearchTest` |
 
-### UI de componente (`app/src/androidTest/.../ui`) · 46 pruebas
+### UI de componente (`app/src/androidTest/.../ui`) · 54 pruebas
 
 | ID | HU | Pruebas | Archivo |
 |---|---|---|---|
@@ -282,9 +288,9 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | C-03 | HU03 | 7 | `ui/artist/ArtistListContentTest` |
 | C-04 | ONB | 6 + 2 | `ui/onboarding/CollectorPickerContentTest`, `RoleSelectionContentTest` |
 | C-05 | HU04 | 6 | `ui/artist/ArtistDetailContentTest` |
-| C-HU05 | HU05 | _TODO_ | _TODO_ |
+| C-06 | HU05 | 8 | `ui/collector/CollectorListContentTest` |
 
-### E2E Compose (`app/src/androidTest/.../e2e`) · 37 pruebas
+### E2E Compose (`app/src/androidTest/.../e2e`) · 43 pruebas
 
 | ID | HU | Casos | Pruebas | Archivo |
 |---|---|---|---|---|
@@ -294,9 +300,10 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | E-09 | ONB | E2E-ONB-05 a 07 | 3 | `OnboardingCollectorErrorE2ETest` |
 | E-10 | HU04 | E2E-HU04-01, 02, 03 y 08 | 4 | `HU04ArtistDetailE2ETest` |
 | E-11 | HU04 | E2E-HU04-04 a 07 | 4 | `HU04ArtistDetailErrorE2ETest` |
-| E-HU05 | HU05 | E2E-HU05-01 a 05 | _TODO_ | _TODO_ |
+| E-12 | HU05 | E2E-HU05-01 a 04 | 4 | `HU05CollectorListE2ETest` |
+| E-13 | HU05 | E2E-HU05-05 y 06 | 2 | `HU05CollectorListErrorE2ETest` |
 
-### E2E Kraken (`e2e/kraken/features`) · 8 escenarios
+### E2E Kraken (`e2e/kraken/features`) · 9 escenarios
 
 | ID | HU | Archivo |
 |---|---|---|
@@ -304,7 +311,7 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | K-HU02-02 | HU02 (coleccionista) | `HU02-album-detail-collector.feature` |
 | K-ONB-01, K-ONB-02 | ONB | `ONB-enter-as-visitor.feature`, `ONB-enter-as-collector.feature` |
 | K-HU04-01 | HU04 | `HU04-artist-detail.feature` |
-| K-HU05-01 | HU05 | _TODO_ |
+| K-HU05-01 | HU05 | `HU05-collector-list.feature` |
 
 ## 14. Resultados de ejecución y defectos
 
@@ -333,6 +340,10 @@ _TODO (responsable de HU05): confirmar los IDs y los nombres de las clases cuand
 | 14/11/2026 | LGN-NX3 (físico, DEV-1) | 35 (Android 15) | Perfilamiento P-HU04 con toques reales (3 corridas) | 1 escenario | 1 | 0 | [SP02 · Perfilamiento › P-HU04](SP02‐Perfilamiento#p-hu04--detalle-de-artista) |
 | 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | Kraken, suite completa con K-HU04-01 | 8 escenarios | 8 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | 14/11/2026 | LGN-NX3 (físico, DEV-1) | 35 (Android 15) | Perfilamiento, build «antes» `8921089` (3 corridas) | 5 escenarios (P-HU04 no existe en ese build) | 5 | 0 | [SP02 · Perfilamiento › Antes y después](SP02‐Perfilamiento#5-antes-y-después-de-las-optimizaciones) |
+| 14/11/2026 | JVM local (macOS, rama `feature/hu05-listado-coleccionistas`) | — | Unitarias con HU05 | 124 | 124 | 0 | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| 14/11/2026 | JVM local (macOS) | — | Lint con HU05 | — | 0 errores | — | `app/build/reports/lint-results-debug.html` (68 advertencias, las mismas) |
+| 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | UI de componente + E2E Compose, suite completa con HU04 y HU05 | 98 | 98 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
+| 14/11/2026 | LGN-NX3 (físico) | 35 (Android 15) | Kraken, suite completa con K-HU05-01 | 9 escenarios | 9 | 0 | `e2e/kraken/reports/<id>/index.html` (la primera corrida de K-HU05-01 falló por la prueba: Appium agrega el texto al que ya tiene el buscador; se corrigió limpiando con la ✕ antes de cada consulta) |
 | _TODO_ | DEV-2 y DEV-3 (físicos) | | Perfilamiento | | | | [SP02 · Perfilamiento](SP02‐Perfilamiento) |
 
 El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrumentadas, `ExampleInstrumentedTest`.
@@ -353,6 +364,9 @@ El total de unitarias incluye la plantilla `ExampleUnitTest`, y el de instrument
 | `HU03ArtistListErrorE2ETest` | E2E · backend falso | 2 / 2 |
 | `OnboardingVisitorE2ETest`, `OnboardingCollectorE2ETest` | E2E · backend real | 2 / 2 · 2 / 2 |
 | `OnboardingCollectorErrorE2ETest` | E2E · backend falso | 3 / 3 |
+| `CollectorListContentTest` | UI de componente · HU05 | 8 / 8 |
+| `HU05CollectorListE2ETest` | E2E · backend real | 4 / 4 |
+| `HU05CollectorListErrorE2ETest` | E2E · backend falso | 2 / 2 |
 | `ExampleInstrumentedTest` | Plantilla | 1 / 1 |
 
 **Detalle de HU04 (emulador Lollipop, API 21)**

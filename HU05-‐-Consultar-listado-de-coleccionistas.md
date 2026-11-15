@@ -12,11 +12,17 @@
 **para** seleccionar el que más me interese.
 
 ## Criterios de Aceptación
-- [ ] La lista muestra cada coleccionista con sus iniciales, su nombre y su correo.
-- [ ] La búsqueda por nombre o correo filtra la lista ya cargada, sin nuevas llamadas al servicio.
-- [ ] Si la búsqueda no tiene resultados, se muestra un mensaje de «sin resultados».
-- [ ] Tocar un coleccionista abre su detalle (HU06).
-- [ ] Mientras carga se muestra un estado de carga; si el servicio falla, se muestra un mensaje de error con «Reintentar».
+- [x] La lista muestra cada coleccionista con sus iniciales, su nombre y su correo.
+- [x] La búsqueda por nombre o correo filtra la lista ya cargada, sin nuevas llamadas al servicio.
+- [x] Si la búsqueda no tiene resultados, se muestra un mensaje de «sin resultados».
+- [ ] Tocar un coleccionista abre su detalle (HU06). *La fila ya es tocable y envía el id; la navegación se conecta cuando exista HU06.*
+- [x] Mientras carga se muestra un estado de carga; si el servicio falla, se muestra un mensaje de error con «Reintentar».
+
+## Implementación y pruebas (sprint 2)
+
+* Rama `feature/hu05-listado-coleccionistas`. Pantalla `CollectorListScreen`, `CollectorListViewModel`; búsqueda e iniciales compartidas con el onboarding en `ui/collector/CollectorSearch.kt`.
+* Diseño: [SP02 · Arquitectura › HU05](SP02‐Arquitectura#hu05--listado-de-coleccionistas). Casos de prueba: [SP02 · Estrategia de pruebas › HU05](SP02‐Estrategia‐de‐pruebas#hu05--listado-de-coleccionistas).
+* Resultados (14/11/2026, HONOR LGN-NX3, Android 15): 11 unitarias, 8 de UI de componente, 6 E2E Compose y el escenario Kraken K-HU05-01, todas en verde.
 
 ## Notas Técnicas / Adjuntos
 * Endpoint asociado: `GET /collectors`
