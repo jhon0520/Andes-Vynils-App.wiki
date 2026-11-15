@@ -6,7 +6,7 @@
 ## Inception
 
 * [Retrospectiva del inception](Inception)
-* Actas de reunión: [Semana 1](Inception-Acta-Semana-1) · [Semana 2](Inception-Acta-Semana-2) · [Semana 3](Inception-Acta-Semana-3)
+* Actas de reunión: [Semana 1](Inception-Acta-Semana-1) · [Semana 2](Inception-Acta-Semana-2) · [Semana 3](Inception‐Acta‐Semana‐3)
 
 ## SP01:
 
