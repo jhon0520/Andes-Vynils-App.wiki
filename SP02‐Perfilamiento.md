@@ -5,7 +5,7 @@
 Este reporte muestra cuántos recursos consume la app en las HU de las iteraciones 1 y 2 (HU01–HU05) y en el onboarding, medidos en **3 dispositivos físicos distintos**. La metodología y los umbrales están en [SP02 · Estrategia de pruebas › Análisis de desempeño](SP02‐Estrategia‐de‐pruebas#12-análisis-de-desempeño).
 
 > **Estado (14/11/2026):** DEV-1 tiene los resultados de los builds «antes» y «después», con 3 corridas por escenario. Falta:
-> - volver a medir las peticiones a la API de P-HU02, P-HU03 y P-HU05 con el proxy (ver H-4);
+> - volver a medir las peticiones a la API de P-HU02 y P-HU03 con el proxy (ver H-4; P-HU05 ya se midió así);
 > - las columnas DEV-2 y DEV-3, que llena cada compañero en su teléfono con el mismo script.
 >
 > Las celdas _TODO_ marcan esos datos.
@@ -41,7 +41,7 @@ Los recorridos están automatizados con Kraken en `e2e/profiling/features/` y se
 | P-HU02 | Detalle de álbum | Buscar «ruben» → abrir «Buscando América» → «Leer más» → volver → **abrirlo de nuevo** (prueba la caché) |
 | P-HU03 | Artistas | Abrir la pestaña Artistas → «Bandas» → «Músicos» → «Todos» → ir a Álbumes → **regresar a Artistas** (prueba la caché) |
 | P-HU04 | Detalle de artista | Abrir a Rubén Blades → abrir uno de sus álbumes → volver → filtrar «Bandas» → abrir una banda |
-| P-HU05 | Coleccionistas | Abrir la pestaña Coleccionistas → ir a Álbumes → **regresar a Coleccionistas** (prueba la caché) |
+| P-HU05 | Coleccionistas | Abrir la pestaña Coleccionistas → **buscar «monsalve»** (prueba que la búsqueda no llama al servicio) → limpiar → ir a Álbumes → **regresar a Coleccionistas** (prueba la caché) |
 
 ## 3. Cómo se tomaron las medidas
 
@@ -72,7 +72,7 @@ Cada valor de las tablas es la **mediana de 3 corridas**. Los datos crudos está
 
 ## 4. Resultados por HU
 
-Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con HU04 y #41 integrados), en DEV-1. Las peticiones de P-HU02, P-HU03 y P-HU05 se contaron con logcat y están pendientes de confirmar con el proxy (H-4).
+Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con HU04 y #41 integrados), en DEV-1. P-HU05 se midió con la pantalla completa de HU05 y sus peticiones con el proxy. Las de P-HU02 y P-HU03 se contaron con logcat y están pendientes de confirmar con el proxy (H-4).
 
 ### P-ONB · Onboarding
 
@@ -141,14 +141,17 @@ En P-HU04 los toques medidos son toques reales (`adb shell input tap`, ver H-1),
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver la lista, primera vez / al regresar (ms) | 1 107 / 700 | _TODO_ | _TODO_ |
-| Peticiones la primera vez / al regresar (esperado: 0) | 1 (`/collectors`) / **0** | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 24,0 / 5,1 | _TODO_ | _TODO_ |
-| Memoria total (PSS) al final (MB) | 113,8 | _TODO_ | _TODO_ |
-| Frames lentos / congelados (de 180) | 29 / 0 (jank 11,2 %) | _TODO_ | _TODO_ |
+| Tiempo hasta ver la lista, primera vez / al regresar (ms) | 1 223 / 969 | _TODO_ | _TODO_ |
+| Peticiones la primera vez / al buscar / al regresar (proxy; esperado 1 / 0 / 0) | 1 (`/collectors`) / **0** / **0** | _TODO_ | _TODO_ |
+| CPU pico / promedio (%) | 26,8 / 4,8 | _TODO_ | _TODO_ |
+| CPU en `main` / en otros hilos (ms) | 4 660 / 3 160 | _TODO_ | _TODO_ |
+| Memoria total (PSS) al final (MB) | 111,8 | _TODO_ | _TODO_ |
+| Frames lentos / congelados (de 193) | 41 / 0 (jank 13,1 %, p90 42 ms) | _TODO_ | _TODO_ |
 | ANR | 0 | _TODO_ | _TODO_ |
 
-**Comparación entre HU (DEV-1):** la memoria se mantiene entre 113,8 y 116,1 MB de PSS y el heap Java entre 16 y 22 MB en todos los recorridos. Al final siempre queda **1 sola Activity viva** y el RSS pico no pasa de 210 MB. Al navegar no se acumula memoria.
+Medido el 14/11/2026 con la rama `feature/hu05-listado-coleccionistas` (buscador, iniciales y fila tocable). Los valores de la sección 5 para P-HU05 son del recorrido anterior, sin búsqueda, que es el que existe en los dos builds.
+
+**Comparación entre HU (DEV-1):** la memoria se mantiene entre 111,8 y 116,3 MB de PSS y el heap Java entre 16 y 22 MB en todos los recorridos. Al final siempre queda **1 sola Activity viva** y el RSS pico no pasa de 210 MB. Al navegar no se acumula memoria.
 
 ## 5. Antes y después de las optimizaciones
 
@@ -200,7 +203,7 @@ La tabla completa, con todas las métricas, está en `e2e/profiling/results/summ
 | H-1 | P-HU04 | DEV-1 | En la suite de perfilamiento, el clic de Appium sobre la fila de Rubén Blades (`artist_item_100`) llegaba a la app pero no abría el detalle. **No es un defecto de HU04:** con un toque real (`adb shell input tap`, script `e2e/profiling/diagnose-hu04.sh`) el detalle abre, y la prueba Kraken K-HU04-01 pasa en el mismo teléfono (8/8 escenarios, 14/11/2026). No se identificó por qué solo fallaba dentro del perfilamiento. Corrección: los toques medidos del perfilamiento usan `adb shell input tap` (rama `fix/D-06-hu04-detalle-artista`, commit `ce2ea35`). Con eso P-HU04 pasa en las 3 corridas | D-06 · [#43](https://github.com/jhon0520/Andes-Vynils-App/issues/43) · corregido en la prueba |
 | H-2 | P-ONB, P-HU02, P-HU03, P-HU05 | DEV-1 | Entre el 10 % y el 13 % de los frames tienen jank, con un p99 de entre 200 y 300 ms, en los cambios de pantalla y en los dos builds. No hay frames congelados (> 700 ms). Se revisa con el build `profiling` antes de abrir un issue | — |
 | H-3 | P-HU02 | DEV-1 | La segunda apertura del detalle tarda 799 ms frente a 969 ms la primera vez. Casi todo ese tiempo es de navegación y composición, no de red | — |
-| H-4 | P-HU02, P-HU03, P-HU05 | DEV-1 | El conteo de peticiones con logcat no es confiable en este teléfono: pierde líneas de la app cuando escribe mucho (cuerpos de OkHttp). La suite ahora cuenta con un proxy en el computador (commit `cfd6537`). Falta volver a correr esos 3 escenarios en los dos builds | — (defecto de la herramienta, no de la app) |
+| H-4 | P-HU02, P-HU03, P-HU05 | DEV-1 | El conteo de peticiones con logcat no es confiable en este teléfono: pierde líneas de la app cuando escribe mucho (cuerpos de OkHttp). La suite ahora cuenta con un proxy en el computador (commit `cfd6537`). P-HU04 y P-HU05 ya se midieron con el proxy: en HU05, buscar y regresar a la pestaña hacen 0 peticiones. Falta volver a correr P-HU02 y P-HU03 en los dos builds | — (defecto de la herramienta, no de la app) |
 
 Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las etiquetas `bug` y `performance` y se enlaza aquí.
 
@@ -211,7 +214,7 @@ Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las eti
 - **HU02.** El detalle abre 7 % más rápido la primera vez. El jank de la pantalla subió (H-2) y se revisa con el build `profiling`.
 - **HU03.** El pico de CPU baja 8 %. El tiempo al regresar varía mucho entre corridas.
 - **HU04.** El detalle del músico abre en 1,0 s y el de la banda en 0,8 s, con 1 o 2 peticiones cada uno y la memoria estable (115,9 MB). El fallo inicial era de la prueba, no de la app (H-1). No hay comparación antes/después porque el build «antes» no tiene esta HU.
-- **HU05.** Al regresar, la lista aparece 30 % más rápido y el pico de CPU es 15 % menor.
+- **HU05.** La lista aparece en 1,2 s con 1 sola petición. Buscar por nombre o correo y regresar a la pestaña no hacen peticiones (medido con el proxy). Con el recorrido anterior, al regresar la lista aparecía 30 % más rápido que antes de las optimizaciones y el pico de CPU era 15 % menor.
 - **General.** En DEV-1 no hubo ningún ANR, cierre ni frame congelado en 33 ejecuciones (5 escenarios × 3 corridas × 2 builds, más P-HU04 × 3). La memoria se mantiene estable al navegar (1 sola Activity viva). Pendientes:
   - confirmar la caché con el proxy (H-4);
   - medir DEV-2 y DEV-3;
