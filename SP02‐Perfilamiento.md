@@ -8,6 +8,8 @@ Este reporte muestra cuántos recursos consume la app en las HU de las iteracion
 > - volver a medir las peticiones a la API de P-HU02 y P-HU03 con el proxy (ver H-4; P-HU05 ya se midió así);
 > - las columnas DEV-2 y DEV-3, que llena cada compañero en su teléfono con el mismo script.
 >
+> DEV-2 se midió por ahora en un **emulador**, como información adicional, en dos corridas: antes y después de integrar HU05 (`develop` @ `97a9227`). Sus resultados están en [Información adicional · DEV-2 (emulador)](#información-adicional--dev-2-emulador) y no se mezclan con las tablas de DEV-1 porque el método y el build son distintos. Las columnas DEV-2 de las tablas por HU siguen pendientes de un teléfono físico.
+>
 > Las celdas _TODO_ marcan esos datos.
 
 ## Contenido
@@ -25,7 +27,7 @@ Este reporte muestra cuántos recursos consume la app en las HU de las iteracion
 | ID | Dispositivo | Android (API) | RAM | CPU | Pantalla | Gama | Responsable |
 |---|---|---|---|---|---|---|---|
 | DEV-1 | HONOR 400 Smart (LGN-NX3) | 15 (API 35) | 5,4 GB visibles para el sistema | Qualcomm SM6375 (Snapdragon 695), 8 núcleos, hasta 2,3 GHz | 720 × 1610, 320 dpi | Media | Nicolas Zambrano Madero |
-| DEV-2 | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
+| DEV-2 | AVD Pixel 3a (`Pixel_3a_API_30_x86`, «Android SDK built for x86») en Android Emulator, GPU del host | 11 (API 30) | 1,5 GB asignados (1,9 GB visibles) | x86, 6 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 2220, 440 dpi | Emulador | Jhon Linares |
 | DEV-3 | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
 
 Usamos gamas y versiones de Android distintas para observar la **fragmentación**: un problema que en un teléfono de gama alta pasa desapercibido, en uno de gama baja se nota como *jank* o ANR. El script escribe los datos de esta tabla en `e2e/profiling/results/<build>/<modelo>/device.json`.
@@ -152,6 +154,82 @@ En P-HU04 los toques medidos son toques reales (`adb shell input tap`, ver H-1),
 Medido el 14/11/2026 con la rama `feature/hu05-listado-coleccionistas` (buscador, iniciales y fila tocable). Los valores de la sección 5 para P-HU05 son del recorrido anterior, sin búsqueda, que es el que existe en los dos builds.
 
 **Comparación entre HU (DEV-1):** la memoria se mantiene entre 111,8 y 116,3 MB de PSS y el heap Java entre 16 y 22 MB en todos los recorridos. Al final siempre queda **1 sola Activity viva** y el RSS pico no pasa de 210 MB. Al navegar no se acumula memoria.
+
+
+### Información adicional · DEV-2 (emulador)
+
+Medido el 14/11/2026 en el emulador de DEV-2 (ver [1. Dispositivos](#1-dispositivos)), con el backend BackVynils local en el computador (`api.base.url=http://10.0.2.2:3000/`, datos semilla). Es un complemento: la rúbrica exige dispositivos físicos, y en un emulador el render pasa por una traducción de OpenGL a la GPU del computador.
+
+**Cómo se midió.** Es un método distinto al de DEV-1:
+
+- **Build:** `profiling` (R8 activo, sin logging HTTP, `profileable`), no debug.
+- **Recorridos:** los automatiza `scripts/perf-walkthrough.sh` con `adb` y `uiautomator`, buscando los elementos por `testTag`, y siguen la tabla «Recorridos» de `docs/performance/README.md`. No son los recorridos Kraken de la sección 2.
+- **Métricas:** las toma `scripts/perf-capture.sh --auto`. La serie completa se corre con `./scripts/perf-run-all.sh emulator-api30`.
+- **Repeticiones:** cada valor es la mediana de 3 corridas. Antes de cada corrida la app se cierra y se abre de nuevo en la selección de perfil.
+
+| Recorrido | Qué hace |
+|---|---|
+| HU01 | Visitante → catálogo → 5 deslizamientos hacia abajo y 5 hacia arriba → escribir «a» y limpiar la búsqueda → «Salsa» → «Todos» |
+| HU02 | Abrir 3 álbumes distintos, volviendo entre cada uno → abrir de nuevo el primero (caché) |
+| HU03 | Artistas → 3 deslizamientos → «Músicos» → «Bandas» → «Todos» → Álbumes → regresar a Artistas (caché) |
+| HU04 | Artistas → abrir 3 artistas, volviendo entre cada uno → abrir de nuevo el primero (caché) |
+| HU05 | Coleccionistas → 2 deslizamientos hacia abajo y 2 hacia arriba → Álbumes → regresar a Coleccionistas (caché) |
+
+**Resultados (mediana de 3 corridas)**
+
+| Recorrido | Frames dibujados | Frames lentos (%) | Frame p90 (ms) | Memoria total PSS (MB) | Heap Java (MB) | CPU promedio (%) | ANR |
+|---|---|---|---|---|---|---|---|
+| Arranque en frío | — | — | — | — | — | — | 0 |
+| HU01 · Catálogo | 625 | 30,8 | 20 | 55,2 | 13,6 | 3,3 | 0 |
+| HU02 · Detalle de álbum | 64 | 84,4 | 65 | 61,1 | 18,1 | 1,4 | 0 |
+| HU03 · Artistas | 353 | 77,1 | 42 | 56,4 | 18,2 | 2,6 | 0 |
+| HU04 · Detalle de artista | 58 | 94,9 | 85 | 61,6 | 20,9 | 1,6 | 0 |
+| HU05 · Coleccionistas | 28 | 92,9 | 73 | 47,8 | 12,0 | 1,4 | 0 |
+
+- Arranque en frío (`am start -S -W`, `TotalTime`): **2 253 ms** (corridas: 2 253, 2 270 y 2 250 ms).
+- La CPU es el promedio de todos los núcleos (6 = 100 %) e incluye el costo de los `uiautomator dump` del script.
+- El emulador no reporta la memoria de gráficos (sale 0 KB), por eso no está en la tabla.
+
+**Lectura.**
+
+- **ANR y estabilidad:** en las 15 ejecuciones (5 recorridos × 3 corridas) más los 3 arranques no hubo ningún ANR ni cierre.
+- **Memoria:** estable entre 47,8 y 61,6 MB de PSS, con el heap Java entre 12 y 21 MB. Los recorridos de detalle (HU02 y HU04) son los que más usan, porque cargan portadas e imágenes de artistas.
+- **CPU:** se mantiene baja en todos los recorridos (menos de 3,5 % en promedio).
+- **Frames lentos:** el porcentaje **no es representativo** en el emulador.
+  - En HU02, HU04 y HU05 se dibujan menos de 70 frames, así que pocos cambios de pantalla lentos suben mucho el porcentaje.
+  - Una corrida suelta de HU01 dio 88 % y la serie dio 31 %.
+  - Donde hay muchos frames (HU01, deslizando el catálogo), el p90 de 20 ms queda cerca del objetivo de 16 ms.
+- **Comparación con DEV-1:** los valores no se comparan directamente. DEV-1 midió un build debug (más memoria y más jank) con otros recorridos y otras herramientas.
+
+Los datos crudos (`*-summary.txt`, `*-gfxinfo.txt`, `*-meminfo.txt`) y la tabla `medians-20261114-202852.md` están en `docs/performance/results/emulator-api30/` del repositorio de la app.
+
+#### Segunda corrida · `develop` con HU05 integrada (`97a9227`)
+
+Medido el 14/11/2026 a las 20:55, después de integrar en `develop` el listado de coleccionistas (#46). Es el mismo emulador, el mismo build `profiling` apuntando al backend local (`http://10.0.2.2:3000/`), los mismos recorridos y el mismo script: `./scripts/perf-run-all.sh emulator-api30-97a9227`. Cada valor es la mediana de 3 corridas; entre paréntesis, el valor de la primera corrida.
+
+| Recorrido | Frames dibujados | Frames lentos (%) | Frame p90 (ms) | Memoria total PSS (MB) | Heap Java (MB) | CPU promedio (%) | ANR |
+|---|---|---|---|---|---|---|---|
+| Arranque en frío | — | — | — | — | — | — | 0 |
+| HU01 · Catálogo | 608 (625) | 59,1 (30,8) | 23 (20) | 58,3 (55,2) | 14,3 (13,6) | 2,1 (3,3) | 0 |
+| HU02 · Detalle de álbum | 62 (64) | 88,9 (84,4) | 69 (65) | 66,2 (61,1) | 18,7 (18,1) | 0,7 (1,4) | 0 |
+| HU03 · Artistas | 101 (353) | 86,9 (77,1) | 150 (42) | 58,7 (56,4) | 17,0 (18,2) | 1,1 (2,6) | 0 |
+| HU04 · Detalle de artista | 57 (58) | 89,5 (94,9) | 150 (85) | 65,9 (61,6) | 21,5 (20,9) | 0,9 (1,6) | 0 |
+| HU05 · Coleccionistas | 32 (28) | 71,9 (92,9) | 38 (73) | 53,6 (47,8) | 12,9 (12,0) | 0,8 (1,4) | 0 |
+
+- Arranque en frío (`am start -S -W`, `TotalTime`): **2 339 ms** (corridas: 2 339, 2 325 y 2 384 ms), frente a 2 253 ms en la primera corrida.
+
+**Lectura de la segunda corrida.**
+
+- **ANR y estabilidad:** de nuevo 0 ANR y 0 cierres en las 15 ejecuciones y los 3 arranques.
+- **Memoria:** el PSS sube entre 2 y 6 MB por recorrido (entre 53,6 y 66,2 MB) y el heap Java se mantiene entre 13 y 22 MB. No hay crecimiento acumulado al navegar.
+- **CPU:** baja en todos los recorridos (menos de 2,2 % en promedio).
+- **Arranque:** 86 ms más lento (+4 %), dentro de la variación esperable en un emulador.
+- **Frames:** siguen sin ser representativos en el emulador, y las corridas varían mucho entre sí:
+  - En HU01, una de las 3 corridas dibujó solo 85 frames.
+  - En HU03 se dibujaron unos 100 frames frente a 353 en la primera corrida, y el p90 de 150 ms sale de cambios de pantalla de 150 a 350 ms. Hay que revisar este recorrido en un teléfono físico antes de tomarlo como regresión.
+  - HU05 mejoró: menos frames lentos (71,9 % frente a 92,9 %) y p90 de 38 ms frente a 73 ms.
+
+Los datos crudos y la tabla `medians-20261114-211313.md` están en `docs/performance/results/emulator-api30-97a9227/` del repositorio de la app.
 
 ## 5. Antes y después de las optimizaciones
 
