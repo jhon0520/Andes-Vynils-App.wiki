@@ -41,16 +41,18 @@
   <ul>
     <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU04-%E2%80%90-Consultar-la-informaci%C3%B3n-detallada-de-un-artista">HU04 ‐ Consultar la información detallada de un artista</a> </li>
     <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU05-%E2%80%90-Consultar-listado-de-coleccionistas">HU05 ‐ Consultar listado de coleccionistas</a> </li>
-    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU06-%E2%80%90-Consultar-la-informaci%C3%B3n-detallada-de-coleccionista">HU06 ‐ Consultar la información detallada de coleccionista</a> </li>
   </ul>
 </details>
 
 ## SP03
 
+* [Estado de las HU del sprint](SP03)
+
 >
 <details>
 <summary>HU's</summary>
   <ul>
+    <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU06-%E2%80%90-Consultar-la-informaci%C3%B3n-detallada-de-coleccionista">HU06 ‐ Consultar la información detallada de coleccionista</a> </li>
     <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU07-%E2%80%90-Crear-un-%C3%A1lbum">HU07 ‐ Crear un álbum</a> </li>
     <li> <a href="https://github.com/jhon0520/Andes-Vynils-App/wiki/HU08-%E2%80%90-Asociar-tracks-con-un-%C3%A1lbum">HU08 ‐ Asociar tracks con un álbum</a> </li>
   </ul>

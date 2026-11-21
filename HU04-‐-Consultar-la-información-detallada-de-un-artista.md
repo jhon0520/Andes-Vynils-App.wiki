@@ -49,3 +49,5 @@ Diagramas, decisiones y secuencia en [SP02 · Diseño arquitectónico](SP02‐Ar
 | E2E con backend falso | `HU04ArtistDetailErrorE2ETest` | E2E-HU04-04 a 07 |
 | E2E con backend real | `HU04ArtistDetailE2ETest` | E2E-HU04-01, 02, 03 y 08 |
 | Kraken | `HU04-artist-detail.feature` | K-HU04-01 |
+
+Resultados del 21/11/2026: 170 unitarias en verde en la JVM local (rama `develop`); 62 E2E Compose en verde en un Motorola moto e20 (API 30) contra BackVynils local en Docker. El escenario K-HU04-01 también pasó. Desde el sprint 3 también se llega a esta pantalla desde los artistas favoritos de un coleccionista (HU06).

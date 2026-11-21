@@ -1,5 +1,3 @@
----
-
 # Historia de Usuario: HU05 · Consultar el listado de coleccionistas
 
 * **ID:** HU05
