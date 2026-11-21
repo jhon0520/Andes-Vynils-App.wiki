@@ -1,0 +1,119 @@
+@startuml component-diagram-sp03
+' UML 2.5 component diagram · Vinilos (Wine Music) · Sprint 3 (MVP: HU01-HU08)
+' Render: java -jar plantuml.jar -tsvg -tpng component-diagram-sp03.puml
+' Without Graphviz installed, add -Playout=smetana
+' Component view only: components, provided/required interfaces and dependencies.
+' Devices, execution environments and servers (nodes) belong to a deployment diagram, not here.
+' New in sprint 3: HU06 collector detail, HU07 album creation form and HU08 add track sheet,
+' write operations (POST) in the service adapter and cache invalidation after a write.
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 12
+skinparam ArrowColor #17140F
+skinparam component {
+  BackgroundColor #FFFDF8
+  BorderColor #17140F
+}
+skinparam component<<new>> {
+  BackgroundColor #F6DCCB
+}
+skinparam interface {
+  BackgroundColor #FFFDF8
+  BorderColor #17140F
+}
+top to bottom direction
+skinparam nodesep 40
+skinparam ranksep 30
+title Vinilos – UML Component Diagram (Sprint 3 · HU01–HU08)
+
+component "Vinilos App\n<<subsystem>>\ncom.dev.wine.music.app" as APP {
+
+  component "MainActivity\n<<Activity>>" as ACT
+  component "Navigation\n(MainScreen, WineMusicNavHost,\nSessionViewModel)" as NAV
+  component "Onboarding Screens\n(RoleSelection, CollectorPicker)" as ONB
+  component "Query Screens\nHU01 AlbumList, HU02 AlbumDetail,\nHU03 ArtistList, HU04 ArtistDetail,\nHU05 CollectorList" as SCREENS
+  component "Collector Detail Screen\nHU06\n(CollectorDetail)" <<new>> as COLLECTOR_DETAIL
+  component "Album Create Screen\nHU07\n(AlbumCreate form)" <<new>> as ALBUM_CREATE
+  component "Add Track Sheet\nHU08\n(AddTrackSheet on AlbumDetail)" <<new>> as ADD_TRACK
+  component "ViewModels\n<<HiltViewModel>>\n+ CollectorDetail, AlbumCreate,\nAddTrack" as VMS
+  component "Use Cases\n(GetAlbums, GetAlbumDetail, GetArtists,\nGetArtistDetail, GetCollectors,\nObserveSession, SelectVisitor,\nSelectCollector)\n+ GetCollectorDetail, CreateAlbum,\nAddTrack" as UC
+  component "Repositories\n(AlbumRepositoryImpl,\nArtistRepositoryImpl,\nCollectorRepositoryImpl)\n+ createAlbum, addTrack,\ngetCollector, getCollectorAlbums" as REPO
+  component "Repository Cache\n<<Singleton>>\n(lists + LruCache of details;\ninvalidateAlbums() after a write)" as CACHE
+  component "Session Store\n<<Singleton>>\n(InMemorySessionRepository)" as SESSION
+  component "Coroutine Dispatchers\n(IO for network,\nDefault for CPU work)" as DISP
+  component "Service Adapter\n<<Retrofit>>\n(AlbumApi, ArtistApi, CollectorApi)\n+ POST albums, POST albums/{id}/tracks,\nGET collectors/{id}, collectors/{id}/albums" <<new>> as SA
+  component "HTTP Client\n(OkHttp + kotlinx.serialization)" as HTTP
+  component "Image Loader\n<<Coil>>\n(memory 20 %, disk 50 MB,\nRGB_565)" as COIL
+  component "DI Container\n<<Hilt>>\n(ApiConfigModule, NetworkModule,\nRepositoryModule, SessionModule,\nDispatchersModule)" as DI
+
+  interface "StateFlow<UiState<T>>\n+ event functions" as I_STATE
+  interface "invoke()" as I_UC
+  interface "AlbumRepository\nArtistRepository\nCollectorRepository" as I_REPO
+  interface "SessionRepository" as I_SESSION
+  interface "cached lists\nand details" as I_CACHE
+  interface "CoroutineDispatcher\n(@IoDispatcher,\n@DefaultDispatcher)" as I_DISP
+  interface "suspend API calls" as I_API
+  interface "Call.Factory" as I_HTTP
+  interface "AsyncImage" as I_IMG
+
+  ACT -right-> NAV : <<use>>
+  NAV -down-> ONB : <<use>>
+  NAV -down-> SCREENS : <<use>>
+  NAV -down-> COLLECTOR_DETAIL : <<use>>
+  NAV -down-> ALBUM_CREATE : <<use>>
+  SCREENS -right-> ADD_TRACK : <<use>>
+
+  VMS -up-() I_STATE
+  ONB -down-( I_STATE
+  SCREENS -down-( I_STATE
+  COLLECTOR_DETAIL -down-( I_STATE
+  ALBUM_CREATE -down-( I_STATE
+  ADD_TRACK -down-( I_STATE
+
+  UC -up-() I_UC
+  VMS -down-( I_UC
+
+  REPO -up-() I_REPO
+  UC -down-( I_REPO
+
+  SESSION -right-() I_SESSION
+  UC -left-( I_SESSION
+
+  CACHE -left-() I_CACHE
+  REPO -right-( I_CACHE
+
+  DISP -up-() I_DISP
+  REPO -down-( I_DISP
+  UC -down-( I_DISP
+
+  SA -up-() I_API
+  REPO -down-( I_API
+
+  HTTP -up-() I_HTTP
+  SA -down-( I_HTTP
+
+  COIL -left-() I_IMG
+  SCREENS -right-( I_IMG
+  COLLECTOR_DETAIL -right-( I_IMG
+  ALBUM_CREATE -right-( I_IMG
+
+  DI ..> VMS : <<inject>>
+  DI ..> REPO : <<inject>>
+  DI ..> CACHE : <<inject>>
+  DI ..> SESSION : <<inject>>
+  DI ..> DISP : <<inject>>
+  DI ..> SA : <<inject>>
+}
+
+component "BackVynils REST API\n<<external>>" as API
+interface "REST / JSON\n(HTTP GET and POST)" as I_REST
+API -up-() I_REST
+
+component "Image hosts\n<<external>>" as IMGHOST
+interface "HTTPS images" as I_IMGHOST
+IMGHOST -up-() I_IMGHOST
+
+HTTP -down-( I_REST
+COIL -down-( I_IMGHOST
+@enduml

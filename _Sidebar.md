@@ -49,6 +49,9 @@
 * [Estado de las HU del sprint](SP03)
 * [Velocidad y reflexión de la estimación del sprint 2](SP03%E2%80%90Velocidad%E2%80%90y%E2%80%90estimaci%C3%B3n)
 * [Retrospectiva del sprint 2](SP03%E2%80%90Retrospectiva%E2%80%90SP02)
+* [Diseño arquitectónico](SP03%E2%80%90Arquitectura)
+* [Estrategia de pruebas](SP03%E2%80%90Estrategia%E2%80%90de%E2%80%90pruebas)
+* [Resultados de pruebas](SP03%E2%80%90Estrategia%E2%80%90de%E2%80%90pruebas#16-resultados-de-ejecución-y-defectos)
 * Actas de reunión: [Semana 7](SP03%E2%80%90Acta%E2%80%90Semana%E2%80%907)
 
 >
