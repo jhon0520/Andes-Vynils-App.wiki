@@ -47,6 +47,8 @@
 ## SP03
 
 * [Estado de las HU del sprint](SP03)
+* [Retrospectiva del sprint 2](SP03%E2%80%90Retrospectiva%E2%80%90SP02)
+* Actas de reunión: [Semana 7](SP03%E2%80%90Acta%E2%80%90Semana%E2%80%907)
 
 >
 <details>
