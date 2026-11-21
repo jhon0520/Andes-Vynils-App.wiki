@@ -10,6 +10,8 @@ Este reporte muestra cuántos recursos consume la app en las HU de las iteracion
 >
 > DEV-2 se midió por ahora en un **emulador**, como información adicional, en dos corridas: antes y después de integrar HU05 (`develop` @ `97a9227`). Sus resultados están en [Información adicional · DEV-2 (emulador)](#información-adicional--dev-2-emulador) y no se mezclan con las tablas de DEV-1 porque el método y el build son distintos. Las columnas DEV-2 de las tablas por HU siguen pendientes de un teléfono físico.
 >
+> DEV-3 (Motorola moto e20, gama baja) se midió el 21/11/2026, también como información adicional, con `develop` @ `a5a1605` (HU01–HU06 integradas, más HU07 y HU08) y los escenarios nuevos P-HU06, P-HU07 y P-HU08. Sus resultados están en [Información adicional · DEV-3 (Motorola moto e20)](#información-adicional--dev-3-motorola-moto-e20). No se copian a las columnas DEV-3 de las tablas por HU porque el build es otro.
+>
 > Las celdas _TODO_ marcan esos datos.
 
 ## Contenido
@@ -28,7 +30,7 @@ Este reporte muestra cuántos recursos consume la app en las HU de las iteracion
 |---|---|---|---|---|---|---|---|
 | DEV-1 | HONOR 400 Smart (LGN-NX3) | 15 (API 35) | 5,4 GB visibles para el sistema | Qualcomm SM6375 (Snapdragon 695), 8 núcleos, hasta 2,3 GHz | 720 × 1610, 320 dpi | Media | Nicolas Zambrano Madero |
 | DEV-2 | AVD Pixel 3a (`Pixel_3a_API_30_x86`, «Android SDK built for x86») en Android Emulator, GPU del host | 11 (API 30) | 1,5 GB asignados (1,9 GB visibles) | x86, 6 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 2220, 440 dpi | Emulador | Jhon Linares |
-| DEV-3 | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
+| DEV-3 | Motorola moto e20 (información adicional, sprint 3) | 11 (API 30) | 2 GB (1,8 GB visibles para el sistema) | Unisoc T606 (`ums9230`), 8 núcleos, hasta 1,6 GHz | 720 × 1600, 280 dpi | Baja | Jhon Linares |
 
 Usamos gamas y versiones de Android distintas para observar la **fragmentación**: un problema que en un teléfono de gama alta pasa desapercibido, en uno de gama baja se nota como *jank* o ANR. El script escribe los datos de esta tabla en `e2e/profiling/results/<build>/<modelo>/device.json`.
 
@@ -230,6 +232,67 @@ Medido el 14/11/2026 a las 20:55, después de integrar en `develop` el listado d
   - HU05 mejoró: menos frames lentos (71,9 % frente a 92,9 %) y p90 de 38 ms frente a 73 ms.
 
 Los datos crudos y la tabla `medians-20261114-211313.md` están en `docs/performance/results/emulator-api30-97a9227/` del repositorio de la app.
+
+### Información adicional · DEV-3 (Motorola moto e20)
+
+Medido el 21/11/2026 en DEV-3 (ver [1. Dispositivos](#1-dispositivos)), un teléfono físico de **gama baja** conectado por USB. El backend es BackVynils local en el computador, con `api.base.url=http://localhost:3000/` y `adb reverse tcp:3000`.
+
+**Cómo se midió.** Se usó el mismo método que en DEV-1 (sección 3), pero sobre otra versión de la app:
+
+- **Build:** debug de `develop` @ `a5a1605`, con HU01 a HU08. No es la rama `feature/sp2-desempeno` de las tablas de DEV-1, así que los valores no van en esas columnas.
+- **Suite:** `e2e/profiling/run-profiling.sh despues`, con 3 corridas por escenario. Cada valor es la mediana.
+- **Escenarios:** se suman 3 escenarios nuevos del sprint 3 (rama `feature/sp3-perfilamiento`):
+
+| ID | HU | Recorrido |
+|---|---|---|
+| P-HU06 | Detalle de coleccionista | Visitante → Coleccionistas → abrir a Manolo Bellon → recorrer su álbum, su reseña y su artista favorito → abrir el artista favorito → volver → **abrir de nuevo el mismo coleccionista** (prueba la caché) |
+| P-HU07 | Crear álbum | Coleccionista → «Crear álbum» → llenar el formulario (portada, nombre generado, fecha, Salsa, Elektra, descripción) → guardar → «Ver álbum» |
+| P-HU08 | Agregar track | Coleccionista → buscar «ruben» → abrir «Buscando América» → «Agregar canción» → nombre generado y duración 03:30 → guardar → ver el track en la lista |
+
+P-HU07 y P-HU08 escriben en el backend: cada corrida crea un álbum y le agrega un track al álbum semilla 100.
+
+**Tiempos y peticiones (mediana de 3 corridas)**
+
+| Escenario | Tiempo hasta ver cada pantalla (ms) | Peticiones a la API (proxy) |
+|---|---|---|
+| P-ONB | Arranque en frío **2 887** · lista de coleccionistas 1 662 · catálogo tras «Continuar» 1 294 | 2 (`/collectors`, `/albums`) |
+| P-HU01 | Catálogo 1 895 | 1 (`/albums`) · al buscar y filtrar: **0** |
+| P-HU02 | Detalle, primera vez 1 141 · segunda vez 934 | Primera vez: 2 (`/albums/100`, `/collectors`) · segunda vez: **0** |
+| P-HU03 | Lista, primera vez 1 404 · al regresar 890 | Primera vez: 2 (`/musicians`, `/bands`) · al regresar: **0** |
+| P-HU04 | Músico 1 154 · álbum desde el artista 1 077 · banda 977 | Músico: 2 (`/musicians/100`, `/performerprizes`) · álbum: 2 (`/albums/100`, `/collectors`) · banda: 1 (`/bands/101`) |
+| P-HU05 | Lista, primera vez 1 284 · al regresar 874 | Primera vez: 1 (`/collectors`) · al buscar: **0** · al regresar: **0** |
+| P-HU06 | Detalle, primera vez 1 118 · artista favorito 1 002 · detalle, segunda vez 976 | Primera vez: 2 (`/collectors/100`, `/collectors/100/albums`) · artista: 3 (`/musicians/100`, `/performerprizes`, `/bands`) · segunda vez: **2** (las mismas de la primera) |
+| P-HU07 | Formulario 926 · confirmación de álbum creado 2 132 · detalle del álbum creado 1 672 | Formulario: 0 · guardar: 1 (`POST /albums`) · ver álbum: 1 (`/albums/<id>`) |
+| P-HU08 | Detalle del álbum 1 209 · hoja «Agregar canción» 1 753 · hasta que la hoja se cierra al guardar 1 605 | Detalle: 1 (`/albums/100`) · guardar: 2 (`POST /albums/100/tracks` y `/albums/100` para recargar) |
+
+**Recursos (mediana de 3 corridas)**
+
+| Escenario | CPU pico / promedio (%) | CPU en `main` / en otros hilos (ms) | PSS al final (MB) | Heap Java (MB) | RSS pico (MB) | Frames lentos / dibujados | Jank (%) | p90 / p99 (ms) | ANR / cierres |
+|---|---|---|---|---|---|---|---|---|---|
+| P-ONB | 24,3 / 8,0 | 2 690 / 4 050 | 93,8 | 13,6 | 208,5 | 28 / 97 | 29,9 | 101 / 500 | 0 / 0 |
+| P-HU01 | 33,8 / 5,8 | 5 610 / 9 490 | 91,0 | 13,7 | 204,0 | 78 / 548 | 14,8 | 20 / 150 | 0 / 0 |
+| P-HU02 | 29,7 / 6,7 | 4 210 / 5 730 | 90,5 | 16,3 | 208,2 | 44 / 185 | 21,7 | 57 / 500 | 0 / 0 |
+| P-HU03 | 31,4 / 8,1 | 5 010 / 7 530 | 93,5 | 15,4 | 204,0 | 49 / 251 | 26,2 | 53 / 450 | 0 / 0 |
+| P-HU04 | 32,6 / 7,7 | 6 680 / 10 870 | 100,7 | 15,4 | 217,9 | 116 / 475 | 24,8 | 34 / 350 | 0 / 0 |
+| P-HU05 | 32,9 / 6,3 | 4 190 / 5 670 | 90,1 | 17,4 | 201,4 | 42 / 165 | 23,3 | 69 / 500 | 0 / 0 |
+| P-HU06 | 30,4 / 6,3 | 5 340 / 7 410 | 90,6 | 13,9 | 211,0 | 58 / 256 | 22,7 | 53 / 300 | 0 / 0 |
+| P-HU07 | 22,3 / 6,0 | 6 880 / 7 870 | 89,8 | 16,7 | 208,8 | 167 / 315 | **55,0** | 93 / 350 | 0 / 0 |
+| P-HU08 | 26,3 / 5,9 | 6 190 / 8 320 | 90,9 | 16,6 | 212,2 | 73 / 392 | 18,9 | 38 / 300 | 0 / 0 |
+
+- En todos los escenarios queda **1 sola Activity viva** al final, y ningún frame pasó de 700 ms (congelado).
+- Este teléfono no reporta la memoria de gráficos en `dumpsys meminfo` (sale 0 MB), por eso no está en la tabla.
+- Cada mediana se calcula por separado: los frames lentos y los dibujados pueden venir de corridas distintas.
+
+**Lectura.**
+
+- **ANR y estabilidad:** no hubo ningún ANR ni cierre en las 27 ejecuciones (9 escenarios × 3 corridas). En la corrida 3 de P-HU05 Kraken terminó con `SyntaxError: Unexpected end of JSON input`, pero el error salió después de que el escenario pasó y guardó sus datos, que coinciden con los de las otras dos corridas. Es un fallo de la herramienta, no de la app.
+- **Memoria:** estable entre 89,8 y 100,7 MB de PSS, con el heap Java entre 13,6 y 17,4 MB. Las HU de escritura (HU07 y HU08) no usan más memoria que las de lectura, y al navegar no se acumula.
+- **Caché:** en HU02, HU03 y HU05 volver a la pantalla hace **0 peticiones**. En el detalle de coleccionista (HU06) no pasa lo mismo: la segunda apertura repite `/collectors/100` y `/collectors/100/albums`. Es candidato a micro-optimización del sprint 3, reutilizando `RepositoryCache` como en el detalle de artista.
+- **Frames:** al ser de gama baja, este teléfono muestra entre 15 % y 30 % de frames con jank, más del doble que DEV-1. El peor caso es **P-HU07, con 55 %**: el formulario de crear álbum, con sus menús de género y sello y el teclado, se revisa con el Profiler de Android Studio antes de abrir un issue.
+- **Tiempos de escritura:** guardar un álbum tarda 2,1 s hasta ver la confirmación, y guardar un track 1,6 s. Incluyen el `POST` y, en HU08, la recarga del álbum.
+- **Comparación con DEV-1:** el método es el mismo y el build es otro, así que la comparación es orientativa. DEV-3 tarda entre 3 % y 18 % más en abrir las pantallas por primera vez: por ejemplo, el arranque en frío tarda 2 887 ms frente a 2 790 ms y el catálogo 1 895 ms frente a 1 604 ms. Al regresar a una pantalla en caché los tiempos son similares (P-HU03: 890 ms frente a 995 ms; P-HU05: 874 ms frente a 969 ms). El PSS es entre 15 y 25 MB menor, en parte porque este teléfono no reporta la memoria de gráficos, que en DEV-1 es de unos 18 MB.
+
+Los datos crudos (`<escenario>-run<N>.json`, `device.json`) están en `e2e/profiling/results/despues/moto-e20/` del repositorio de la app, y el resumen con mínimos y máximos en `e2e/profiling/results/summary.md`.
 
 ## 5. Antes y después de las optimizaciones
 
