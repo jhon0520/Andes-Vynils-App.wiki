@@ -50,4 +50,4 @@ Fechas en hora de Colombia, tomadas de GitHub (fecha de *merge* de cada PR a `de
 
 ## 5. Burndown del sprint 2
 
-_TODO al cierre del sprint 2 (15/11): agregar el burndown del sprint 2 con los mismos criterios para comparar la velocidad de ambos sprints._
+El burndown y la reflexión del sprint 2 están en [SP03 · Velocidad y reflexión de la estimación del sprint 2](SP03‐Velocidad‐y‐estimación), revisión hecha al inicio del sprint 3.
