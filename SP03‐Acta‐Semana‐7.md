@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | Sábado 21/11/2026 |
 | Medio | Reunión sincrónica por Slack |
-| Asistentes | Jhon Edman Linares Rivera, Jesús Enrique Quesada Diaz, Nicolás Zambrano Madero |
+| Asistentes | Jhon Edman Linares Rivera, Jesús Enrique Quesada Diaz, Nicolás Zambrano Madero, Juan Martín Santos Ayala |
 | Evidencia | [Documento de actas del equipo · Semana 7](https://docs.google.com/document/d/18FE3xbBaMrto_UNlFDcZVraxfUT13bbsTulDw_RbJc0/edit?usp=sharing) |
 
 ## Avance de la iteración 3 (sprint 3)
