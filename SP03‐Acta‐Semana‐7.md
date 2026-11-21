@@ -51,10 +51,3 @@ Se hizo con la técnica Empezar · Dejar · Continuar. El detalle está en [Retr
 
 - Las HU06, HU07 y HU08 quedan implementadas e integradas a `develop`, con pruebas unitarias, de UI, E2E Compose y Kraken.
 - Queda resuelta la navegación de HU05 al detalle de coleccionista.
-- Tareas pendientes para la entrega final (domingo 29/11):
-  - [ ] Ejecutar la suite completa en un emulador API 21 y en el dispositivo físico, y registrar los resultados.
-  - [ ] Hacer el perfilamiento de HU06, HU07 y HU08 en al menos 3 dispositivos físicos.
-  - [ ] Revisar el *jank* de los cambios de pantalla (H-2) y repetir P-HU02 y P-HU03 con el proxy (H-4).
-  - [ ] Actualizar la wiki del sprint 3 (arquitectura con HU06–HU08, estrategia de pruebas, resultados, burndown y retrospectiva).
-  - [ ] Registrar como issues los defectos que aparezcan.
-  - [ ] Hacer el merge de `develop` a `main`, etiquetar el release y actualizar el APK en `distributions/`.
