@@ -9,10 +9,13 @@ Los scripts, cómo repetirlas y los resultados crudos están en el repositorio, 
 | Tipo | Herramienta | Dispositivo | Volumen | Cierres | ANR | Defectos |
 |---|---|---|---|---:|---:|---:|
 | **Aleatorias** | `adb shell monkey` | Emulador Pixel, Android 16 (API 36) | 3 semillas × 3 000 eventos = **9 000 eventos** | 0 | 0 | 0 |
+| **Aleatorias** | `adb shell monkey` | Motorola moto e20 (físico, DEV-3), Android 11 (API 30) | 3 semillas × 3 000 eventos = **9 000 eventos** | 0 | 0 | 0 |
+| **Aleatorias** | `adb shell monkey` | Emulador Pixel, Android 5.0 (API 21) | 3 semillas × 3 000 eventos = **9 000 eventos** | 0 | 0 | 0 |
+| **Aleatorias sin red** (REC-02) | `adb shell monkey` + `svc wifi disable` a los 3 min | Motorola moto e20 (físico, DEV-3), Android 11 (API 30) | 3 semillas × 5 000 eventos = **15 000 eventos** | 0 | 0 | 0 |
 | **Exploración sistemática** | `e2e/recognition/explore.py` | Emulador Pixel, Android 16 (API 36) | **200 acciones**, **40 pantallas** distintas | 0 | 0 | 0 |
 | **Exploración sistemática** | `e2e/recognition/explore.py` | Motorola moto g13, Android 14 (API 34) | **200 acciones**, **38 pantallas** distintas | 0 | 0 | 0 |
 
-Durante estas pruebas no apareció ningún defecto nuevo de la app. Los 6 defectos del sprint 3 ([#54](https://github.com/jhon0520/Andes-Vynils-App/issues/54) a [#59](https://github.com/jhon0520/Andes-Vynils-App/issues/59)) salieron del [análisis de accesibilidad](SP03‐Accesibilidad), y están corregidos en la misma rama.
+Durante estas pruebas (REC-01 a REC-03) no apareció ningún defecto nuevo de la app. Los 6 defectos del sprint 3 ([#54](https://github.com/jhon0520/Andes-Vynils-App/issues/54) a [#59](https://github.com/jhon0520/Andes-Vynils-App/issues/59)) salieron del [análisis de accesibilidad](SP03‐Accesibilidad), y están corregidos en la misma rama.
 
 ## 2. Pruebas aleatorias (monkey)
 
@@ -26,7 +29,9 @@ adb shell monkey -p com.dev.wine.music.app -s <semilla> --throttle 250 \
 - **Semillas fijas** (1101, 2202, 3303): con la misma semilla, monkey repite exactamente la misma secuencia de eventos. Así, un fallo se puede reproducir.
 - **`--throttle 250`:** 250 ms entre eventos, para que la app alcance a cargar los datos del backend y los eventos lleguen a pantallas con contenido.
 - **`--pct-syskeys 0`:** sin teclas de sistema (volumen, llamar, colgar).
-- Solo se corrió en el emulador: en un teléfono personal, monkey puede bajar la barra de notificaciones y cambiar ajustes del sistema.
+- En el teléfono físico, el script mantiene cerrada la barra de notificaciones durante la corrida (`cmd statusbar collapse` cada segundo), para que monkey no cambie ajustes del sistema (wifi, modo avión).
+
+**Emulador Pixel, Android 16 (API 36)**
 
 | Semilla | Eventos | Duración | Resultado | Cierres (`logcat -b crash`) | ANR |
 |---|---:|---:|---|---:|---:|
@@ -35,6 +40,47 @@ adb shell monkey -p com.dev.wine.music.app -s <semilla> --throttle 250 \
 | 3303 | 3 000 | 3 min 04 s | `// Monkey finished` | 0 | 0 |
 
 Resultados: [`e2e/recognition/results/random/`](https://github.com/jhon0520/Andes-Vynils-App/tree/feature/sp3-accesibilidad/e2e/recognition/results/random). Hay un archivo `monkey-emulator-seed<N>.txt` con la bitácora de cada evento, y un `…-crash.txt` con el buffer de cierres de Android, vacío en las tres corridas.
+
+**Motorola moto e20 (físico, DEV-3), Android 11 (API 30)** y **emulador Pixel, Android 5.0 (API 21)**, 21/11/2026 con `develop` + `a51da4c` contra BackVynils local (`adb reverse tcp:3000`). Las dos se corrieron en paralelo con `e2e/recognition/scripts/run_monkey.sh`:
+
+| Semilla | Dispositivo | Eventos | Duración | Resultado | Cierres (`logcat -b crash`) | ANR |
+|---|---|---:|---:|---|---:|---:|
+| 1101 | moto e20 | 3 000 | 3 min 45 s | `// Monkey finished` | 0 | 0 |
+| 2202 | moto e20 | 3 000 | 3 min 38 s | `// Monkey finished` | 0 | 0 |
+| 3303 | moto e20 | 3 000 | 3 min 37 s | `// Monkey finished` | 0 | 0 |
+| 1101 | Emulador API 21 | 3 000 | 3 min 10 s | `// Monkey finished` | 0 | 0 |
+| 2202 | Emulador API 21 | 3 000 | 2 min 59 s | `// Monkey finished` | 0 | 0 |
+| 3303 | Emulador API 21 | 3 000 | 3 min 01 s | `// Monkey finished` | 0 | 0 |
+
+Archivos: `monkey-moto-e20-seed<N>.txt` y `monkey-emulator-api21-seed<N>.txt`, cada uno con su `…-crash.txt` vacío.
+
+### REC-02: monkey con la conexión apagada a mitad de la corrida
+
+Mismo comando con **5 000 eventos**. A los 3 minutos de cada corrida (más o menos a la mitad) el script apaga el wifi con `adb shell svc wifi disable`. El moto e20 no tiene SIM, así que queda sin ninguna red. Al terminar, el script vuelve a encender el wifi.
+
+```bash
+WIFI_OFF_AFTER=180 BACKEND_REVERSE=1 e2e/recognition/scripts/run_monkey.sh <serial> moto-e20-wifi-off 5000 1101 2202 3303
+```
+
+- **Backend usado:** la app se compiló contra BackVynils en el Mac por la red local (`api.base.url=http://192.168.0.236:3000/`), para que el tráfico pasara por el wifi del teléfono. Con `adb reverse` el tráfico viaja por el USB y apagar el wifi no lo corta. `BACKEND_REVERSE=1` quita también el túnel, por si se usa un APK compilado contra `localhost`. Render no se pudo usar: respondía 503 y después no respondía.
+- **Antes del corte**, la red local entre el Mac y el teléfono perdía paquetes: algunas respuestas llegaron (200) y otras quedaron cargando. Esto no cambia el objetivo de la prueba, que es la segunda mitad.
+
+| Semilla | Eventos | Inicio | Wifi apagado | Fin | Resultado | Cierres | ANR |
+|---|---:|---|---|---|---|---:|---:|
+| 1101 | 5 000 | 22:40:19 | 22:43:19 | 22:46:03 | `// Monkey finished` | 0 | 0 |
+| 2202 | 5 000 | 22:46:04 | 22:49:04 | 22:52:00 | `// Monkey finished` | 0 | 0 |
+| 3303 | 5 000 | 22:52:01 | 22:55:01 | 22:57:45 | `// Monkey finished` | 0 | 0 |
+
+**Qué hizo la app sin red** (`monkey-moto-e20-wifi-off-http.txt`, registro de OkHttp de las semillas 2202 y 3303):
+- 33 peticiones fallaron con `ConnectException` y 3 con `SocketException: Socket closed` (petición cancelada al salir de la pantalla). Ninguna terminó en cierre.
+- Las pantallas que no tenían datos mostraron el estado de error «No hay conexión. Revisa tu red e intenta de nuevo.» con «Reintentar» (captura final de la semilla 2202, en «¿Quién eres?»).
+- Las que ya tenían datos en caché (`RepositoryCache`) siguieron funcionando: búsqueda y filtros del catálogo (semilla 1101) y la lista de coleccionistas (semilla 3303).
+
+| Semilla 1101 | Semilla 2202 | Semilla 3303 |
+|---|---|---|
+| ![Catálogo filtrado desde caché sin wifi](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/feature/sp3-accesibilidad-talkback/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed1101-last-screen.jpg) | ![Estado de error sin conexión](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/feature/sp3-accesibilidad-talkback/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed2202-last-screen.jpg) | ![Coleccionistas desde caché](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/feature/sp3-accesibilidad-talkback/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed3303-last-screen.jpg) |
+
+**Resultado:** sin conexión la app no se cierra ni se congela: o muestra el estado de error con «Reintentar», o sigue con los datos en caché.
 
 ## 3. Exploración sistemática
 
