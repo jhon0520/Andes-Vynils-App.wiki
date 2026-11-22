@@ -21,6 +21,7 @@ El backend fue BackVynils local con los datos semilla. Para el teléfono se usó
 | Textos con rol de encabezado | 0 | **10 títulos de pantalla** y todos los títulos de sección (`SectionTitle`) |
 | Defectos registrados | — | **6** issues: [#54](https://github.com/jhon0520/Andes-Vynils-App/issues/54) a [#59](https://github.com/jhon0520/Andes-Vynils-App/issues/59) |
 | Defectos con fuente al 200 % y pantalla «más grande» (A11Y-03) | 4 (D-14 a D-17) | **0**: corregidos en [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65), ver §6 |
+| Defectos del recorrido con TalkBack (A11Y-02) | 3 (D-18 a D-20) | **0**: corregidos en [#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67), ver §7 |
 
 **Qué se comparó:**
 - *Antes* en ATF es `develop` @ a5a1605.
@@ -82,9 +83,9 @@ Las capturas que toma la prueba ATF están en [`images/sp03-accesibilidad/atf/`]
 | D-15 | _Sin issue_ | Palabras partidas a mitad de línea: barra inferior («Coleccioni/stas» al 130 %, «Álbu/mes» al 200 %), pestaña «Músico/s» (130 %), botón «Agregar track» en 5 líneas, «Visitant/e», «Coleccio/nista» y «COLECCIONIST/A» (200 %) | Texto agrandado (A11Y-03) | Barra inferior, HU03, HU08, selección de perfil, ¿Quién eres?, HU06 | [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65): corte por sílaba con guion (`Hyphens.Auto`) en etiquetas, pestañas, opciones de perfil, títulos de tarjeta y botones («Colec-cionista»); barra inferior en una línea con «…»; en HU08, «Agregar track» baja debajo de «Cancelar» (`FlowRow`); la carátula-logotipo del onboarding no escala (WCAG 1.4.4 exceptúa los logotipos) |
 | D-16 | _Sin issue_ | El botón flotante «Crear álbum» tapa las pestañas de género y parte de las tarjetas del catálogo del coleccionista | Texto agrandado (A11Y-03) | HU01 (coleccionista), HU07 | [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65): el margen inferior de la grilla sale del alto medido del botón, así al final de la lista no tapa ningún álbum |
 | D-17 | _Sin issue_ | Al 200 %, el encabezado, el buscador, las pestañas y la barra inferior son fijos y dejan cerca de un octavo de la pantalla para la lista del catálogo; la insignia «CO» del perfil se sale del círculo | Texto agrandado (A11Y-03) | HU01 | [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65): encabezado, buscador y pestañas son ítems de la grilla y se desplazan con los álbumes; la insignia crece con su texto |
-| D-18 | _Sin issue_ | Los cambios de estado no se anuncian: resultados al filtrar o buscar, confirmación al guardar un track y el aviso «Revisa N campos.» | TalkBack (A11Y-02) | HU01, HU05, HU07, HU08 | rama `feature/sp3-talkback-anuncios` (PR por abrir): Anuncios de estado con `AnnounceOnChange` (resultados al filtrar o buscar en HU01, HU03, HU05 y «¿Quién eres?», aviso del formulario) y confirmación «Se agregó el track «…»» en HU08 |
-| D-19 | _Sin issue_ | El intérprete y «Leer más» del detalle del álbum se activan pero no se anuncian como botón o enlace | TalkBack (A11Y-02) | HU02 | rama `feature/sp3-talkback-anuncios` (PR por abrir): El `clickable` va en una caja alrededor del texto: TalkBack dice «Queen. Botón» y «Leer más. Botón» |
-| D-20 | _Sin issue_ | Lecturas fragmentadas o repetidas: tracks en 3 paradas, metadatos del álbum en 4, teléfono y correo dos veces, «Portada de .» en la vista previa | TalkBack (A11Y-02) | HU02, HU06, HU07 | rama `feature/sp3-talkback-anuncios` (PR por abrir): Track y línea de metadatos en una sola parada; teléfono y correo leídos una vez; «Vista previa de la portada» sin nombre |
+| D-18 | _Sin issue_ | Los cambios de estado no se anuncian: resultados al filtrar o buscar, confirmación al guardar un track y el aviso «Revisa N campos.» | TalkBack (A11Y-02) | HU01, HU05, HU07, HU08 | [#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67): Anuncios de estado con `AnnounceOnChange` (resultados al filtrar o buscar en HU01, HU03, HU05 y «¿Quién eres?», aviso del formulario) y confirmación «Se agregó el track «…»» en HU08 |
+| D-19 | _Sin issue_ | El intérprete y «Leer más» del detalle del álbum se activan pero no se anuncian como botón o enlace | TalkBack (A11Y-02) | HU02 | [#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67): El `clickable` va en una caja alrededor del texto: TalkBack dice «Queen. Botón» y «Leer más. Botón» |
+| D-20 | _Sin issue_ | Lecturas fragmentadas o repetidas: tracks en 3 paradas, metadatos del álbum en 4, teléfono y correo dos veces, «Portada de .» en la vista previa | TalkBack (A11Y-02) | HU02, HU06, HU07 | [#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67): Track y línea de metadatos en una sola parada; teléfono y correo leídos una vez; «Vista previa de la portada» sin nombre |
 
 ## 4. Sugerencias aceptadas (no se corrigen)
 
@@ -180,7 +181,7 @@ Pruebas nuevas, con la fuente al 200 % en un teléfono de 360 × 640 dp (`PhoneW
 
 **Resultado A11Y-02:** las 8 HU y el onboarding **se completan solo con TalkBack**. Quedan 3 defectos (D-18 a D-20), ninguno impide terminar una tarea.
 
-**Después de la corrección** (rama `feature/sp3-talkback-anuncios` (PR por abrir), 22/11/2026, mismo teléfono y método; transcripción: [`transcript-moto-e20-fixes.txt`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/e2e/a11y/talkback/transcript-moto-e20-fixes.txt)):
+**Después de la corrección** ([#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67), en `develop` desde el 22/11/2026, mismo teléfono y método; transcripción: [`transcript-moto-e20-fixes.txt`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/e2e/a11y/talkback/transcript-moto-e20-fixes.txt)):
 
 | Hallazgo | Antes | Después |
 |---|---|---|
