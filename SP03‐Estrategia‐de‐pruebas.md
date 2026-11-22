@@ -381,7 +381,7 @@ Los fallos de las dos técnicas se registran como issues con la etiqueta `bug`, 
 
 ## 15. Inventario de pruebas
 
-### Unitarias (`app/src/test`) · 170 pruebas
+### Unitarias (`app/src/test`) · 174 pruebas
 
 | ID | Alcance | Qué verifica | Pruebas | Archivo |
 |---|---|---|---|---|
@@ -389,8 +389,9 @@ Los fallos de las dos técnicas se registran como issues con la etiqueta `bug`, 
 | U-24 | HU06 | Detalle de coleccionista: favoritos, colección, comentarios con su álbum; error y 404 | 5 + 4 | `GetCollectorDetailUseCaseTest`, `CollectorDetailViewModelTest` (y casos nuevos en `CollectorRepositoryImplTest`) |
 | U-25 | HU07 | Validación del formulario (obligatorios, URL, fecha no futura, enum, 500 caracteres), envío único, errores 400/412/500 que conservan los datos y confirmación | 12 + 1 | `AlbumCreateViewModelTest`, `CreateAlbumUseCaseTest` (y casos nuevos en `AlbumRepositoryImplTest`) |
 | U-26 | HU08 | Duración mm:ss (segundos 00–59), posición del nuevo track, botón deshabilitado, error que conserva los datos | 9 + 1 | `AddTrackViewModelTest`, `AddTrackUseCaseTest` |
+| U-27 | D-13 (accesibilidad) | El interceptor de imágenes agrega el `User-Agent` que exige Wikimedia, sin tocar otras peticiones | 4 | `ImageRequestInterceptorTest` ([#62](https://github.com/jhon0520/Andes-Vynils-App/pull/62)) |
 
-### UI de componente (`app/src/androidTest/.../ui`) · 79 pruebas
+### UI de componente (`app/src/androidTest/.../ui`) · 92 pruebas
 
 | ID | HU | Pruebas | Archivo |
 |---|---|---|---|
@@ -398,6 +399,8 @@ Los fallos de las dos técnicas se registran como issues con la etiqueta `bug`, 
 | C-07 | HU06 | 9 | `ui/collector/CollectorDetailContentTest` |
 | C-08 | HU07 | 8 | `ui/album/AlbumCreateContentTest` |
 | C-09 | HU08 | 6 | `ui/album/AddTrackContentTest` |
+| C-10 | D-14 a D-17 (texto al 200 %) | 7 | Casos con `PhoneWithFontScale` (360 × 640 dp, fuente al 200 %) en `ui/onboarding/CollectorPickerContentTest`, `ui/album/AlbumListContentTest` y `ui/album/AddTrackContentTest` ([#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65)) |
+| C-11 | D-18 a D-20 (TalkBack) | 6 | `ui/a11y/TalkBackFeedbackTest` ([#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67)) |
 
 ### E2E Compose (`app/src/androidTest/.../e2e`) · 63 pruebas
 
@@ -411,7 +414,13 @@ Los fallos de las dos técnicas se registran como issues con la etiqueta `bug`, 
 | E-18 | HU08 | E2E-HU08-01 y 02 | 2 | `HU08AddTrackE2ETest` |
 | E-19 | HU08 | E2E-HU08-03 a 05 | 3 | `HU08AddTrackErrorE2ETest` |
 
-Las instrumentadas suman 143 con `ExampleInstrumentedTest`.
+### Auditoría de accesibilidad (`app/src/androidTest/.../a11y`) · 2 pruebas
+
+| ID | Alcance | Pruebas | Archivo |
+|---|---|---|---|
+| A-01 | Las 10 pantallas de A11Y-01, con ATF 4.1.1 | 2 | `a11y/AccessibilityAuditE2ETest` ([#62](https://github.com/jhon0520/Andes-Vynils-App/pull/62)) |
+
+Las instrumentadas suman 158 con `ExampleInstrumentedTest` (`develop` @ `a02b09a`, 22/11/2026).
 
 ### E2E Kraken (`e2e/kraken/features`) · 12 escenarios
 
@@ -419,10 +428,10 @@ Las instrumentadas suman 143 con `ExampleInstrumentedTest`.
 |---|---|---|
 | K-HU01-01, K-HU01-02, K-HU02-01, K-HU02-02, K-HU03-01, K-HU04-01, K-HU05-01, K-ONB-01, K-ONB-02 | HU01–HU05, ONB | Los del sprint 2 |
 | K-HU06-01 | HU06 | `HU06-collector-detail.feature` |
-
-K-HU02-01 (`HU02-album-detail.feature`) suma el paso de D-07: toca el intérprete, ve el detalle del artista y vuelve al álbum.
 | K-HU07-01 | HU07 | `HU07-album-create.feature` |
 | K-HU08-01 | HU08 | `HU08-add-track.feature` |
+
+K-HU02-01 (`HU02-album-detail.feature`) suma el paso de D-07: toca el intérprete, ve el detalle del artista y vuelve al álbum.
 
 ### Perfilamiento (`e2e/profiling/features`) · 9 escenarios
 P-ONB y P-HU01 a P-HU08.
@@ -448,7 +457,7 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | 21/11/2026 | Emulador Pixel 3a (DEV-2, información adicional), BackVynils local | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/Android-SDK-built-for-x86/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | 21/11/2026 | Emulador Pixel (DEV-4, información adicional), BackVynils local | 26 (Android 8.0) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR). Las fallas de la suite en Android 8 se corrigieron y se repitieron esas corridas (H-8) | `e2e/profiling/results/despues/Android-SDK-built-for-x86-API26/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Kraken: K-HU03-01 de nuevo, con el paso de *scroll* del PR #51 | 1 escenario (19 pasos) | 1 | 0 | `e2e/kraken/reports/<id>/index.html` |
-| _Pendiente_ | DEV-1 y tercer dispositivo físico | | Perfilamiento de las 8 HU | | | | |
+| _Pendiente_ | HONOR 400 Smart (físico, DEV-1) | 35 (Android 15) | Perfilamiento de las 8 HU con el build del sprint 3. DEV-5 (moto g13) ya midió P-HU06 a P-HU08 | | | | [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | 21/11/2026 | Emulador Pixel, BackVynils local | 36 (Android 16) | Reconocimiento aleatorio (REC-01): `monkey` con semillas 1101, 2202 y 3303, 3 000 eventos cada una | 9 000 eventos | 3 de 3 corridas completas | 0 cierres, 0 ANR | `e2e/recognition/results/random/` · [SP03 · Pruebas de reconocimiento](SP03‐Pruebas‐de‐reconocimiento) |
 | 21/11/2026 | Emulador Pixel, BackVynils local | 36 (Android 16) | Exploración sistemática (REC-03) con `e2e/recognition/explore.py`, en lugar de RIPuppet | 200 acciones | 40 pantallas | 0 cierres, 0 ANR | `e2e/recognition/results/systematic/emulator/` |
 | 21/11/2026 | Motorola moto g13 (físico, DEV-5), BackVynils local | 34 (Android 14) | Exploración sistemática (REC-03) con `explore.py` | 200 acciones | 38 pantallas | 0 cierres, 0 ANR | `e2e/recognition/results/systematic/moto-g13/` |
@@ -463,7 +472,8 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | 22/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Corrección de D-14 a D-17 ([#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65)): suite completa de UI de componente + E2E Compose, con 7 pruebas nuevas de texto grande | 152 | 152 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
 | 22/11/2026 | Emulador Pixel, BackVynils local | 21 (Android 5.0) | Corrección de D-14 a D-17: `CollectorPickerContentTest`, `AlbumListContentTest`, `AddTrackContentTest` y E2E de onboarding y HU01 | 41 | 41 | 0 | `am instrument -r` |
 | 22/11/2026 | Motorola moto e20 (físico, DEV-3), BackVynils local | 30 (Android 11) | Accesibilidad (A11Y-02): recorrido de ONB y HU01–HU08 solo con TalkBack 17.1, manejado con sus atajos de teclado desde un teclado virtual | 9 recorridos (367 pasos) | 9 completados | 3 defectos (D-18 a D-20) | `e2e/a11y/talkback/transcript-moto-e20.txt` · [SP03 · Accesibilidad › A11Y-02](SP03‐Accesibilidad#7-recorrido-con-talkback-a11y-02) |
-| 22/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Corrección de D-18 a D-20 ([#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67)): suite completa de UI de componente + E2E Compose, con 7 pruebas nuevas en `TalkBackFeedbackTest`, y verificación con TalkBack | 158 + 4 recorridos | 157 + 4 (la falla, `HU07AlbumCreateErrorE2ETest`, es la intermitencia conocida del clic en «Crear álbum»: sola pasa 14/14 dos veces) | 0 nuevos | `app/build/reports/androidTests/connected/debug/index.html` · `e2e/a11y/talkback/transcript-moto-e20-fixes.txt` |
+| 22/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Corrección de D-18 a D-20 ([#67](https://github.com/jhon0520/Andes-Vynils-App/pull/67)): suite completa de UI de componente + E2E Compose, con 6 pruebas nuevas en `TalkBackFeedbackTest`, y verificación con TalkBack | 158 + 4 recorridos | 157 + 4 (la falla, `HU07AlbumCreateErrorE2ETest`, es la intermitencia conocida del clic en «Crear álbum»: sola pasa 14/14 dos veces) | 0 nuevos | `app/build/reports/androidTests/connected/debug/index.html` · `e2e/a11y/talkback/transcript-moto-e20-fixes.txt` |
+| 22/11/2026 | JVM local | — | Unitarias, `develop` @ `a02b09a` (con #62 a #68) | 174 | 174 | 0 | `app/build/reports/tests/testDebugUnitTest/index.html` |
 
 **Defectos**
 

@@ -194,7 +194,7 @@ Pruebas nuevas, con la fuente al 200 % en un teléfono de 360 × 640 dp (`PhoneW
 | D-20 · HU06 contacto | «Teléfono: 3104567890. 3104567890» | «Teléfono: 3104567890» |
 | D-20 · HU07 vista previa sin nombre | «Portada de . Imagen» | «Vista previa de la portada. Imagen» |
 
-Pruebas nuevas en `TalkBackFeedbackTest` (7): los anuncios de HU01, HU05 y HU07 (y que la carga inicial no se anuncia), el rol de botón del intérprete y de «Leer más», el track y los metadatos en un solo elemento, y la descripción de la vista previa.
+Pruebas nuevas en `TalkBackFeedbackTest` (6): los anuncios de HU01, HU05 y HU07 (y que la carga inicial no se anuncia), el rol de botón del intérprete y de «Leer más», el track y los metadatos en un solo elemento, y la descripción de la vista previa.
 
 ## 8. Cómo repetir el análisis
 

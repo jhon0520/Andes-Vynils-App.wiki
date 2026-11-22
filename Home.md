@@ -32,6 +32,7 @@ Utilizaremos metodología Scrum y llevaremos comunicación continua por medio de
 | SP01 | 4 | [Acta semana 4](SP01-Acta-Semana-4) | [Retrospectiva del sprint 1](SP01-Retrospectiva) |
 | SP02 | 5 | [Acta semana 5](SP02‐Acta‐Semana‐5) | |
 | SP02 | 6 | [Acta semana 6](SP02‐Acta‐Semana‐6) | |
+| SP03 | 7 | [Acta semana 7](SP03‐Acta‐Semana‐7) | [Retrospectiva del sprint 2](SP03‐Retrospectiva‐SP02) |
 
 Las evidencias (capturas de cada reunión) están en el [documento de actas del equipo](https://docs.google.com/document/d/18FE3xbBaMrto_UNlFDcZVraxfUT13bbsTulDw_RbJc0/edit?usp=sharing).
 
@@ -40,7 +41,7 @@ Las evidencias (capturas de cada reunión) están en el [documento de actas del 
 | HU | Nombre | Sprint | Estado |
 |---|---|---|---|
 | [HU01](HU01-‐-Consultar-catálogo-de-álbumes) | Consultar catálogo de álbumes | SP01 | Implementada |
-| [HU02](HU02-‐-Consultar-la-información-detallada-de-un-álbum) | Consultar el detalle de un álbum | SP01 | Implementada (pendiente: el intérprete aún no abre HU04) |
+| [HU02](HU02-‐-Consultar-la-información-detallada-de-un-álbum) | Consultar el detalle de un álbum | SP01 | Implementada (D-07 corregido: el intérprete abre HU04) |
 | [HU03](HU03-‐-Consultar-el-listado-de-artistas) | Consultar el listado de artistas | SP01 | Implementada |
 | [HU04](HU04-‐-Consultar-la-información-detallada-de-un-artista) | Consultar el detalle de un artista | SP02 | Implementada |
 | [HU05](HU05-‐-Consultar-listado-de-coleccionistas) | Consultar el listado de coleccionistas | SP02 | Implementada |
