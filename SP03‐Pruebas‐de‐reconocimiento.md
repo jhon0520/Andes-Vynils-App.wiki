@@ -2,7 +2,7 @@
 
 Las pruebas de reconocimiento recorren la app **sin casos escritos de antemano**, para encontrar cierres, ANR, pantallas inesperadas o elementos que no responden, en caminos que las pruebas E2E no cubren. Se hicieron el 21/11/2026 sobre la rama `feature/sp3-accesibilidad` (HU01–HU08), con BackVynils local y los datos semilla.
 
-Los scripts, cómo repetirlas y los resultados crudos están en el repositorio, en [`e2e/recognition/`](https://github.com/jhon0520/Andes-Vynils-App/tree/feature/sp3-accesibilidad/e2e/recognition).
+Los scripts, cómo repetirlas y los resultados crudos están en el repositorio, en [`e2e/recognition/`](https://github.com/jhon0520/Andes-Vynils-App/tree/develop/e2e/recognition).
 
 ## 1. Resumen
 
@@ -39,7 +39,7 @@ adb shell monkey -p com.dev.wine.music.app -s <semilla> --throttle 250 \
 | 2202 | 3 000 | 3 min 02 s | `// Monkey finished` | 0 | 0 |
 | 3303 | 3 000 | 3 min 04 s | `// Monkey finished` | 0 | 0 |
 
-Resultados: [`e2e/recognition/results/random/`](https://github.com/jhon0520/Andes-Vynils-App/tree/feature/sp3-accesibilidad/e2e/recognition/results/random). Hay un archivo `monkey-emulator-seed<N>.txt` con la bitácora de cada evento, y un `…-crash.txt` con el buffer de cierres de Android, vacío en las tres corridas.
+Resultados: [`e2e/recognition/results/random/`](https://github.com/jhon0520/Andes-Vynils-App/tree/develop/e2e/recognition/results/random). Hay un archivo `monkey-emulator-seed<N>.txt` con la bitácora de cada evento, y un `…-crash.txt` con el buffer de cierres de Android, vacío en las tres corridas.
 
 **Motorola moto e20 (físico, DEV-3), Android 11 (API 30)** y **emulador Pixel, Android 5.0 (API 21)**, 21/11/2026 con `develop` + `a51da4c` contra BackVynils local (`adb reverse tcp:3000`). Las dos se corrieron en paralelo con `e2e/recognition/scripts/run_monkey.sh`:
 
@@ -52,7 +52,7 @@ Resultados: [`e2e/recognition/results/random/`](https://github.com/jhon0520/Ande
 | 2202 | Emulador API 21 | 3 000 | 2 min 59 s | `// Monkey finished` | 0 | 0 |
 | 3303 | Emulador API 21 | 3 000 | 3 min 01 s | `// Monkey finished` | 0 | 0 |
 
-Archivos: `monkey-moto-e20-seed<N>.txt` y `monkey-emulator-api21-seed<N>.txt`, cada uno con su `…-crash.txt` vacío.
+Archivos: `monkey-moto-e20-seed<N>.txt` y `monkey-emulator-api21-seed<N>.txt`, cada uno con su `…-crash.txt` vacío. Entraron a `develop` con el [#64](https://github.com/jhon0520/Andes-Vynils-App/pull/64), junto con `scripts/run_monkey.sh` y los resultados de REC-02.
 
 ### REC-02: monkey con la conexión apagada a mitad de la corrida
 
@@ -78,7 +78,7 @@ WIFI_OFF_AFTER=180 BACKEND_REVERSE=1 e2e/recognition/scripts/run_monkey.sh <seri
 
 | Semilla 1101 | Semilla 2202 | Semilla 3303 |
 |---|---|---|
-| ![Catálogo filtrado desde caché sin wifi](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/feature/sp3-accesibilidad-talkback/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed1101-last-screen.jpg) | ![Estado de error sin conexión](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/feature/sp3-accesibilidad-talkback/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed2202-last-screen.jpg) | ![Coleccionistas desde caché](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/feature/sp3-accesibilidad-talkback/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed3303-last-screen.jpg) |
+| ![Catálogo filtrado desde caché sin wifi](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/develop/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed1101-last-screen.jpg) | ![Estado de error sin conexión](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/develop/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed2202-last-screen.jpg) | ![Coleccionistas desde caché](https://raw.githubusercontent.com/jhon0520/Andes-Vynils-App/develop/e2e/recognition/results/random/monkey-moto-e20-wifi-off-seed3303-last-screen.jpg) |
 
 **Resultado:** sin conexión la app no se cierra ni se congela: o muestra el estado de error con «Reintentar», o sigue con los datos en caché.
 
@@ -138,4 +138,4 @@ Capturas y bitácora: `e2e/recognition/results/systematic/moto-g13/`.
 
 ## 4. Cómo repetirlas
 
-Ver [`e2e/recognition/README.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/feature/sp3-accesibilidad/e2e/recognition/README.md).
+Ver [`e2e/recognition/README.md`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/e2e/recognition/README.md).
