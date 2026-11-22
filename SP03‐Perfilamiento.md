@@ -8,9 +8,11 @@ Este reporte muestra cuántos recursos consume la app en las **8 HU del MVP** (H
 > - **DEV-3** (Motorola moto e20, físico): medido, `develop` @ `a5a1605`.
 > - **DEV-2** (emulador, Android 11): medido, `develop` @ `5b24d2d`.
 > - **DEV-4** (emulador, Android 8.0): medido, `develop` @ `5b24d2d`. Cubre la versión de Android más antigua de las medidas.
+> - **DEV-5** (Motorola moto g13, físico): medido en P-HU06, P-HU07 y P-HU08, `feature/sp3-perfilamiento` @ `5468e92` (mismo código que DEV-3). Ver [DEV-5 y DEV-6](#dev-5-motorola-moto-g13-y-dev-6-emulador-api-36--p-hu06-a-p-hu08).
+> - **DEV-6** (emulador, Android 16): medido en P-HU06 a P-HU08, información adicional.
 > - **DEV-1** (HONOR 400 Smart, físico): pendiente con el build del sprint 3. Sus valores del sprint 2 (HU01–HU05) están en [SP02 · Perfilamiento › Resultados por HU](SP02‐Perfilamiento#4-resultados-por-hu).
 >
-> Las celdas _TODO_ marcan esos datos. Los emuladores son **información adicional**: la rúbrica pide 3 teléfonos físicos, y por ahora hay 2 (DEV-1 y DEV-3). Si se consigue un tercer teléfono, se agrega como DEV-5.
+> Las celdas _TODO_ marcan esos datos. Los emuladores son **información adicional**: la rúbrica pide 3 teléfonos físicos. Hay 3 (DEV-1, DEV-3 y DEV-5); las HU06–HU08 ya están medidas en 2 de ellos (DEV-3 y DEV-5) y falta DEV-1.
 
 ## Contenido
 
@@ -30,6 +32,8 @@ Este reporte muestra cuántos recursos consume la app en las **8 HU del MVP** (H
 | DEV-2 | AVD Pixel 3a (`Pixel_3a_API_30_x86`, «Android SDK built for x86») en Android Emulator, GPU del computador (información adicional) | 11 (API 30) | 1,5 GB asignados (1,9 GB visibles) | x86, 6 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 2220, 440 dpi | Emulador | Jhon Linares |
 | DEV-3 | Motorola moto e20 | 11 (API 30) | 2 GB (1,8 GB visibles para el sistema) | Unisoc T606 (`ums9230`), 8 núcleos, hasta 1,6 GHz | 720 × 1600, 280 dpi | Baja | Jhon Linares |
 | DEV-4 | AVD Pixel (`Pixel_API_26`, «Android SDK built for x86», imagen con Google Play) en Android Emulator, GPU del computador (información adicional) | 8.0 (API 26) | 4 GB asignados (3,0 GB visibles) | x86, 4 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 1920, 420 dpi | Emulador | Jhon Linares |
+| DEV-5 | Motorola moto g13 (P-HU06 a P-HU08) | 14 (API 34) | 4 GB (3,7 GB visibles para el sistema) | MediaTek Helio G85 (MT6769), 8 núcleos, hasta 2,0 GHz | 720 × 1600, 280 dpi | Media-baja | Jesús Quesada |
+| DEV-6 | AVD `Medium_Phone_API_36.1` («sdk_gphone64_arm64») en Android Emulator, Apple Silicon (información adicional, P-HU06 a P-HU08) | 16 (API 36) | 1,9 GB visibles | ARM64, 1 núcleo virtual | 1080 × 2400, 420 dpi | Emulador | Jesús Quesada |
 
 Usamos gamas y versiones de Android distintas para observar la **fragmentación**: un problema que en un teléfono de gama media pasa desapercibido, en uno de gama baja se nota como *jank* o ANR. El script escribe los datos de esta tabla en `e2e/profiling/results/<build>/<modelo>/device.json`.
 
@@ -227,6 +231,51 @@ Guardar hace un solo `POST /albums`, y «Ver álbum» pide solo el álbum creado
 
 Guardar hace el `POST /albums/100/tracks` y recarga solo el detalle de ese álbum (`/albums/100`).
 
+### DEV-5 (Motorola moto g13) y DEV-6 (emulador API 36) · P-HU06 a P-HU08
+
+Medido el 21/11/2026. DEV-5 es **el segundo teléfono físico** con las HU del sprint 3, que hasta entonces solo se habían medido en DEV-3; DEV-6 es información adicional.
+
+- **Build:** debug de `feature/sp3-perfilamiento` @ `5468e92`, con HU01–HU08. Es el mismo código que midió DEV-3.
+- **Backend:** BackVynils local, con `api.base.url=http://localhost:3000/` y `adb reverse tcp:3000`.
+- **Suite:** `PROFILE_FEATURES="P-HU06 P-HU07 P-HU08" e2e/profiling/run-profiling.sh despues`, 3 corridas por escenario. Cada valor es la mediana.
+- Durante las corridas en DEV-5 **Accessibility Scanner estaba apagado**, para que el servicio de accesibilidad no sumara CPU ni interfiriera con los toques de Kraken.
+- Con los dos dispositivos conectados, `adb devices` se filtró para que Kraken viera uno a la vez.
+
+**Tiempos y peticiones (mediana de 3 corridas; entre paréntesis, DEV-3 · DEV-6)**
+
+| Escenario | Tiempo hasta ver cada pantalla en DEV-5 (ms) | Peticiones a la API (igual en los 3 dispositivos) |
+|---|---|---|
+| P-HU06 | Detalle, primera vez **1 118** (1 118 · 688) · artista favorito 808 (1 002 · 195) · detalle, segunda vez 785 (976 · 575) | Primera vez: 2 · artista: 3 · segunda vez: **2** |
+| P-HU07 | Formulario 1 347 (926 · 202) · confirmación de álbum creado 2 079 (2 132 · 1 629) · detalle del álbum creado 1 642 (1 672 · 1 375) | Formulario: 0 · guardar: 1 · ver álbum: 1 |
+| P-HU08 | Detalle del álbum 1 217 (1 209 · 241) · hoja «Agregar canción» 2 016 (1 753 · 1 617) · hasta que la hoja se cierra al guardar 1 225 (1 605 · 755) | Detalle: 1 · guardar: 2 |
+
+**Recursos en DEV-5 (mediana de 3 corridas)**
+
+| Escenario | CPU pico / promedio (%) | CPU en `main` / en otros hilos (ms) | PSS al final (MB) | Gráficos (MB) | Heap Java (MB) | RSS pico (MB) | Frames lentos / dibujados | Jank (%) | p90 / p99 (ms) | Congelados (> 700 ms) | ANR / cierres |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| P-HU06 | 52,2 / 7,4 | 7 860 / 7 450 | 158,0 | 61,9 | 15,9 | 237,0 | 85 / 484 | 7,9 | 32 / 250 | 1 | 0 / 0 |
+| P-HU07 | 41,0 / 7,1 | 10 540 / 7 940 | 171,4 | 67,1 | 21,6 | 247,2 | 143 / 600 | 13,5 | 73 / 300 | 0 | 0 / 0 |
+| P-HU08 | 50,4 / 6,7 | 9 010 / 8 510 | 170,5 | 67,3 | 21,2 | 243,2 | 136 / 697 | 6,7 | 30 / 300 | 2 | 0 / 0 |
+
+**Recursos en DEV-6 (mediana de 3 corridas)**
+
+| Escenario | CPU pico / promedio (%) | PSS al final (MB) | Heap Java (MB) | RSS pico (MB) | Frames lentos / dibujados | Jank (%) | p90 / p99 (ms) | ANR / cierres |
+|---|---|---|---|---|---|---|---|---|
+| P-HU06 | 61,9 / 14,3 | 111,3 | 20,3 | 215,2 | 175 / 314 | 11,8 | 32 / 105 | 0 / 0 |
+| P-HU07 | 66,2 / 16,8 | 108,5 | 18,7 | 211,8 | 210 / 376 | 16,0 | 46 / 150 | 0 / 0 |
+| P-HU08 | 61,5 / 14,9 | 107,5 | 19,8 | 215,0 | 222 / 406 | 10,3 | 32 / 101 | 0 / 0 |
+
+**Lectura.**
+
+- **ANR y estabilidad:** 0 ANR y 0 cierres en las 18 ejecuciones (3 escenarios × 3 corridas × 2 dispositivos). Queda 1 sola Activity viva al final de cada recorrido. En DEV-6, la corrida 3 de P-HU06 terminó con el mismo `SyntaxError: Unexpected end of JSON input` del reporte HTML de Kraken que se vio en DEV-2 y DEV-3 (H-7): el escenario pasó sus 26 pasos y guardó sus datos, que coinciden con las otras dos corridas.
+- **Memoria:** el PSS de DEV-5 (158 a 171 MB) es mayor que el de DEV-3 (unos 90 MB) porque este teléfono **sí reporta la memoria de gráficos** (62 a 67 MB). Sin ella, queda entre 96 y 104 MB, en el mismo rango que DEV-3. El heap Java (16 a 22 MB) es igual en los tres dispositivos, y no crece entre corridas.
+- **Frames:** DEV-5 tiene entre **6,7 % y 13,5 % de jank**, frente a 18,9 % a 55 % en DEV-3. Esto confirma que el 55 % de P-HU07 en DEV-3 viene de la gama baja de ese teléfono (1,8 GB de RAM y CPU de 1,6 GHz), no del formulario. En DEV-5, P-HU07 sigue siendo el recorrido con más jank: el teclado y los menús desplegables de género y sello redibujan el formulario.
+- **Frames congelados:** P-HU06 tuvo 1 y P-HU08 tuvo 2 frames de más de 700 ms. Son pocos (1 o 2 de entre 484 y 697 frames) y no aparecen en DEV-3 ni en DEV-6; para saber en qué paso ocurren hace falta un *System Trace* con el Profiler de Android Studio en este teléfono.
+- **Caché de HU06:** igual que en DEV-3 y DEV-2, abrir el mismo coleccionista por segunda vez repite `/collectors/100` y `/collectors/100/albums`. Es el hallazgo H-5. Aun así, la segunda apertura es 30 % más rápida (785 ms frente a 1 118 ms) con las mismas peticiones.
+- **Tiempos:** abrir el detalle de coleccionista tarda lo mismo en DEV-5 y DEV-3 (1 118 ms). En HU07, el formulario abre más lento en DEV-5 (1 347 ms frente a 926 ms), pero guardar es un poco más rápido (2 079 ms frente a 2 132 ms). DEV-6 corre sobre la CPU del computador y sus tiempos son orientativos.
+
+Los datos crudos están en `e2e/profiling/results/despues/moto-g13/` y `e2e/profiling/results/despues/sdk_gphone64_arm64/` del repositorio de la app, y el resumen con mínimos y máximos en `e2e/profiling/results/summary.md`.
+
 ## 5. Comparación entre dispositivos
 
 **Estabilidad.** No hubo ningún ANR ni cierre en las 81 ejecuciones (9 escenarios × 3 corridas × 3 dispositivos), y al final de cada recorrido queda **1 sola Activity viva**. DEV-2 y DEV-3 no tuvieron frames congelados. En DEV-4 aparecieron 22 frames congelados, todos en la ronda 1 de P-HU03, P-HU05, P-HU06 y P-HU07. Esa ronda corrió en los primeros minutos tras arrancar el emulador, con Google Play Services trabajando en segundo plano. En las rondas 2 y 3 no hubo ninguno, y la mediana es 0 en todos los escenarios.
@@ -258,9 +307,9 @@ Los hallazgos H-1 a H-4 son del sprint 2 ([SP02 · Perfilamiento › Hallazgos](
 
 | ID | Escenario | Dispositivo | Hallazgo | Issue |
 |---|---|---|---|---|
-| H-5 | P-HU06 | DEV-2, DEV-3, DEV-4 | El detalle de coleccionista no usa caché: la segunda apertura repite `GET /collectors/100` y `GET /collectors/100/albums`. Pasa igual en los tres dispositivos. Es candidato a micro-optimización, reutilizando `RepositoryCache` como en el detalle de artista | _Pendiente_ |
-| H-6 | P-HU07 | DEV-3 | El 55 % de los frames del formulario de crear álbum tienen *jank* (p90 de 93 ms), el doble que las demás HU en el mismo teléfono. No hay frames congelados. Se revisa con el Profiler de Android Studio (*System Trace*) antes de abrir el issue: los candidatos son los menús de género y sello y la aparición del teclado | _Pendiente_ |
-| H-7 | P-HU05, P-HU08 | DEV-3, DEV-2 | Kraken terminó con `SyntaxError: Unexpected end of JSON input` después de que el escenario pasó (corrida 3 de P-HU05 en DEV-3 y corrida 3 de P-HU08 en DEV-2), y `run-profiling.sh` marcó la corrida como fallida. Los datos quedaron completos y coinciden con las otras corridas | — (defecto de la herramienta, no de la app) |
+| H-5 | P-HU06 | DEV-2 a DEV-6 | El detalle de coleccionista no usa caché: la segunda apertura repite `GET /collectors/100` y `GET /collectors/100/albums`. Pasa igual en los cinco dispositivos. Es candidato a micro-optimización, reutilizando `RepositoryCache` como en el detalle de artista | _Pendiente_ |
+| H-6 | P-HU07 | DEV-3 | El 55 % de los frames del formulario de crear álbum tienen *jank* (p90 de 93 ms), el doble que las demás HU en el mismo teléfono. En DEV-5 (gama media-baja) baja a 13,5 %, así que depende sobre todo de la gama del teléfono. No hay frames congelados. Se revisa con el Profiler de Android Studio (*System Trace*) antes de abrir el issue: los candidatos son los menús de género y sello y la aparición del teclado | _Pendiente_ |
+| H-7 | P-HU05, P-HU06, P-HU08 | DEV-2, DEV-3, DEV-6 | Kraken terminó con `SyntaxError: Unexpected end of JSON input` después de que el escenario pasó (corrida 3 de P-HU05 en DEV-3, corrida 3 de P-HU08 en DEV-2 y corrida 3 de P-HU06 en DEV-6), y `run-profiling.sh` marcó la corrida como fallida. Los datos quedaron completos y coinciden con las otras corridas | — (defecto de la herramienta, no de la app) |
 | H-8 | Todos, P-HU04, P-HU08 | DEV-4 | Dos fallas de la suite en Android 8, ninguna de la app. **(a)** Limpiar logcat (`logcat -b all -c`) mientras Appium lo lee falla con «failed to clear the 'main' log» y corta la sesión de Appium. Ahora, por debajo de API 28 no se limpia logcat y las lecturas se filtran desde la hora de inicio del escenario (`logcat -T`). **(b)** `UiScrollable.scrollIntoView` se detiene tras el primer desplazamiento en las listas de Compose, así que no llegaba al track nuevo de P-HU08 ni, una vez, a Rubén Blades en P-HU04. Se comprobó a mano que el track sí aparece. Ahora los pasos «I scroll to…» de Kraken deslizan con `adb shell input swipe` cuando `UiScrollable` no encuentra el elemento. Además, Android 8 no tiene `nproc`, y la suite contaba 1 núcleo en vez de 4: los porcentajes de CPU se corrigieron dividiendo entre 4 | — (defectos de la herramienta, corregidos en `e2e/profiling` y `e2e/kraken`) |
 
 Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las etiquetas `bug` y `performance` y se enlaza aquí.
@@ -274,6 +323,6 @@ Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las eti
 - **HU de escritura.** Guardar un álbum tarda 2,1 s y guardar un track 1,6 s en DEV-3, con una sola petición de escritura y sin recargar más de lo necesario.
 - **Jank.** Es el punto débil en gama baja, sobre todo en el formulario de HU07 (H-6).
 - **Pendientes:**
-  - medir DEV-1 con el APK del release y, si se consigue, un tercer teléfono físico (DEV-5);
+  - medir DEV-1 con el APK del release (DEV-5 ya cubre P-HU06 a P-HU08 en un segundo teléfono físico);
   - abrir los issues de H-5 y H-6;
   - revisar H-6 con el *System Trace*.
