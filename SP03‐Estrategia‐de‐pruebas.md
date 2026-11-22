@@ -325,7 +325,7 @@ Kraken **K-HU08-01** (`HU08-add-track.feature`) recorre: entrar como coleccionis
 
 **En qué dispositivos.** 3 teléfonos físicos de gamas y versiones de Android distintas (fragmentación): DEV-1 HONOR 400 Smart (Android 15, gama media), DEV-3 Motorola moto e20 (Android 11, gama baja) y un tercer teléfono físico por definir.
 
-**Cómo se reporta.** Tablas por HU y dispositivo, capturas y conclusiones en la página de perfilamiento del sprint 3, con los datos crudos en `e2e/profiling/results/`. Cualquier ANR, fuga o *jank* se registra como issue `bug` con la etiqueta `performance`.
+**Cómo se reporta.** Tablas por HU y dispositivo, capturas y conclusiones en [SP03 · Perfilamiento](SP03‐Perfilamiento), con los datos crudos en `e2e/profiling/results/`. Cualquier ANR, fuga o *jank* se registra como issue `bug` con la etiqueta `performance`.
 
 ## 13. Pruebas de reconocimiento
 
@@ -442,9 +442,10 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | 21/11/2026 | HONOR 400 Smart LGN-NX3 (físico) | 35 (Android 15) | Kraken | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | 21/11/2026 | Emulador Lollipop | 21 (Android 5.0) | UI de componente + E2E Compose, hasta HU08 | 140 | 140 | 0 | `am instrument -r` |
 | 21/11/2026 | Emulador Lollipop | 21 (Android 5.0) | Kraken, hasta HU08 | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
-| 21/11/2026 | Motorola moto e20 (físico, DEV-3) | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno) | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/moto-e20/` · `e2e/profiling/results/summary.md` |
+| 21/11/2026 | Motorola moto e20 (físico, DEV-3) | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno) | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/moto-e20/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Corrección de D-07: `AlbumDetailContentTest`, `HU02AlbumDetailE2ETest` y `HU04ArtistDetailE2ETest` | 25 | 25 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
 | 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Kraken, con K-HU02-01 actualizado | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
+| 21/11/2026 | Emulador Pixel 3a (DEV-2, información adicional), BackVynils local | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/Android-SDK-built-for-x86/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | _Pendiente_ | DEV-1 y tercer dispositivo físico | | Perfilamiento de las 8 HU | | | | |
 | _Pendiente_ | Físico y emulador API 21 | | Reconocimiento aleatorio (REC-01, REC-02) | | | | |
 | _Pendiente_ | Emulador | | Exploración sistemática (REC-03) | | | | |

@@ -52,6 +52,7 @@
 * [Diseño arquitectónico](SP03%E2%80%90Arquitectura)
 * [Estrategia de pruebas](SP03%E2%80%90Estrategia%E2%80%90de%E2%80%90pruebas)
 * [Resultados de pruebas](SP03%E2%80%90Estrategia%E2%80%90de%E2%80%90pruebas#16-resultados-de-ejecución-y-defectos)
+* [Perfilamiento](SP03%E2%80%90Perfilamiento)
 * Actas de reunión: [Semana 7](SP03%E2%80%90Acta%E2%80%90Semana%E2%80%907)
 
 >

@@ -4,15 +4,12 @@
 
 Este reporte muestra cuántos recursos consume la app en las HU de las iteraciones 1 y 2 (HU01–HU05) y en el onboarding, medidos en **3 dispositivos físicos distintos**. La metodología y los umbrales están en [SP02 · Estrategia de pruebas › Análisis de desempeño](SP02‐Estrategia‐de‐pruebas#12-análisis-de-desempeño).
 
-> **Estado (14/11/2026):** DEV-1 tiene los resultados de los builds «antes» y «después», con 3 corridas por escenario. Falta:
-> - volver a medir las peticiones a la API de P-HU02 y P-HU03 con el proxy (ver H-4; P-HU05 ya se midió así);
-> - las columnas DEV-2 y DEV-3, que llena cada compañero en su teléfono con el mismo script.
+> **Estado (21/11/2026):** los 3 dispositivos tienen resultados de los 6 escenarios, con el mismo script (`e2e/profiling`) y 3 corridas por escenario:
+> - **DEV-1:** builds «antes» y «después» de las optimizaciones (14/11/2026). Falta volver a medir las peticiones a la API de P-HU02 y P-HU03 con el proxy (ver H-4; P-HU05 ya se midió así).
+> - **DEV-2 (emulador):** `develop` @ `5b24d2d`, con HU01–HU08 (21/11/2026). Las dos corridas anteriores, del 14/11, usaron otro método y están en [Información adicional · DEV-2 (emulador)](#información-adicional--dev-2-emulador).
+> - **DEV-3 (Motorola moto e20, gama baja):** `develop` @ `a5a1605`, con HU01–HU08 (21/11/2026). El detalle, con P-HU06 a P-HU08, está en [Información adicional · DEV-3 (Motorola moto e20)](#información-adicional--dev-3-motorola-moto-e20).
 >
-> DEV-2 se midió por ahora en un **emulador**, como información adicional, en dos corridas: antes y después de integrar HU05 (`develop` @ `97a9227`). Sus resultados están en [Información adicional · DEV-2 (emulador)](#información-adicional--dev-2-emulador) y no se mezclan con las tablas de DEV-1 porque el método y el build son distintos. Las columnas DEV-2 de las tablas por HU siguen pendientes de un teléfono físico.
->
-> DEV-3 (Motorola moto e20, gama baja) se midió el 21/11/2026, también como información adicional, con `develop` @ `a5a1605` (HU01–HU06 integradas, más HU07 y HU08) y los escenarios nuevos P-HU06, P-HU07 y P-HU08. Sus resultados están en [Información adicional · DEV-3 (Motorola moto e20)](#información-adicional--dev-3-motorola-moto-e20). No se copian a las columnas DEV-3 de las tablas por HU porque el build es otro.
->
-> Las celdas _TODO_ marcan esos datos.
+> DEV-2 y DEV-3 midieron una versión de la app posterior a la de DEV-1 (ver la sección 4), así que la comparación entre columnas es orientativa. DEV-2 es un emulador: la rúbrica pide 3 teléfonos físicos, y el tercero sigue pendiente.
 
 ## Contenido
 
@@ -78,66 +75,73 @@ Cada valor de las tablas es la **mediana de 3 corridas**. Los datos crudos está
 
 Valores de la rama `feature/sp2-desempeno` (después de las optimizaciones, con HU04 y #41 integrados), en DEV-1. P-HU05 se midió con la pantalla completa de HU05 y sus peticiones con el proxy. Las de P-HU02 y P-HU03 se contaron con logcat y están pendientes de confirmar con el proxy (H-4).
 
+Las columnas **DEV-2** y **DEV-3** se midieron el 21/11/2026 con el mismo script y los mismos recorridos, pero sobre `develop` con HU01–HU08: DEV-2 (emulador) con `5b24d2d` y DEV-3 (moto e20) con `a5a1605`, las dos contra BackVynils local y con el proxy para las peticiones. Al ser una versión posterior, la comparación con DEV-1 es orientativa. Además:
+
+- El *jank* del emulador (DEV-2) **no es representativo**, porque el dibujo pasa por la GPU del computador.
+- DEV-2 y DEV-3 no reportan la memoria de gráficos en `dumpsys meminfo` (sale 0 MB).
+- «Igual que DEV-1» quiere decir que se hicieron las mismas peticiones, a los mismos servicios.
+- Los detalles de cada corrida están en [Tercera corrida · sprint 3](#tercera-corrida--sprint-3-develop-con-hu01hu08-5b24d2d) (DEV-2) e [Información adicional · DEV-3](#información-adicional--dev-3-motorola-moto-e20).
+
 ### P-ONB · Onboarding
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Arranque en frío hasta el primer frame (ms) | 2 790 | _TODO_ | _TODO_ |
-| Tiempo hasta ver la lista de coleccionistas / el catálogo tras «Continuar» (ms) | 1 169 / 1 633 | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 23,5 / 5,6 | _TODO_ | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | 2 650 / 2 230 | _TODO_ | _TODO_ |
-| Memoria total (PSS) al final (MB) | 114,0 | _TODO_ | _TODO_ |
-| Peticiones a la API | 2 (`/collectors`, `/albums`) | _TODO_ | _TODO_ |
-| Frames lentos / congelados (de 117) | 20 / 0 (jank 12,2 %, p90 46 ms) | _TODO_ | _TODO_ |
-| ANR | 0 | _TODO_ | _TODO_ |
+| Arranque en frío hasta el primer frame (ms) | 2 790 | 2 632 | 2 887 |
+| Tiempo hasta ver la lista de coleccionistas / el catálogo tras «Continuar» (ms) | 1 169 / 1 633 | 1 252 / 1 028 | 1 662 / 1 294 |
+| CPU pico / promedio (%) | 23,5 / 5,6 | 34,1 / 10,5 | 24,3 / 8,0 |
+| CPU en `main` / en otros hilos (ms) | 2 650 / 2 230 | 1 720 / 3 570 | 2 690 / 4 050 |
+| Memoria total (PSS) al final (MB) | 114,0 | 87,1 | 93,8 |
+| Peticiones a la API | 2 (`/collectors`, `/albums`) | Igual que DEV-1 | Igual que DEV-1 |
+| Frames lentos / congelados | 20 / 0 de 117 (jank 12,2 %, p90 46 ms) | 95 / 0 de 116 (jank 81,9 %, p90 53 ms) | 28 / 0 de 97 (jank 29,9 %, p90 101 ms) |
+| ANR | 0 | 0 | 0 |
 
 ### P-HU01 · Catálogo de álbumes
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver el catálogo (ms) | 1 604 | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 27,8 / 3,6 | _TODO_ | _TODO_ |
-| Memoria Java/Kotlin / nativa / gráficos al final (MB) | 16,8 / 18,8 / 18,7 | _TODO_ | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | 4 540 / 3 670 | _TODO_ | _TODO_ |
-| Frames lentos / congelados durante el recorrido (de 402) | 56 / 0 (jank 3,8 %, p90 24 ms) | _TODO_ | _TODO_ |
-| Peticiones a la API (total / al buscar y filtrar) | 1 (`/albums`) / 0 | _TODO_ | _TODO_ |
-| ANR | 0 | _TODO_ | _TODO_ |
+| Tiempo hasta ver el catálogo (ms) | 1 604 | 1 457 | 1 895 |
+| CPU pico / promedio (%) | 27,8 / 3,6 | 33,2 / 6,3 | 33,8 / 5,8 |
+| Memoria Java/Kotlin / nativa / gráficos al final (MB) | 16,8 / 18,8 / 18,7 | 28,6 / 30,6 / no reportada | 13,7 / 19,3 / no reportada |
+| CPU en `main` / en otros hilos (ms) | 4 540 / 3 670 | 3 280 / 7 380 | 5 610 / 9 490 |
+| Frames lentos / congelados durante el recorrido | 56 / 0 de 402 (jank 3,8 %, p90 24 ms) | 391 / 0 de 513 (jank 74,9 %, p90 24 ms) | 78 / 0 de 548 (jank 14,8 %, p90 20 ms) |
+| Peticiones a la API (total / al buscar y filtrar) | 1 (`/albums`) / 0 | Igual que DEV-1 | Igual que DEV-1 |
+| ANR | 0 | 0 | 0 |
 
 ### P-HU02 · Detalle de álbum
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver el detalle, primera vez (ms) | 969 | _TODO_ | _TODO_ |
-| Tiempo hasta ver el detalle, segunda vez (desde la caché, ms) | 799 | _TODO_ | _TODO_ |
-| Peticiones la primera vez / la segunda vez (esperado: 0) | 2 (`/albums/100`, `/collectors`) / **0** | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 25,1 / 4,7 | _TODO_ | _TODO_ |
-| Memoria total (PSS) al final (MB) | 115,7 | _TODO_ | _TODO_ |
-| Frames lentos / congelados (de 205) | 36 / 0 (jank 12,9 %) | _TODO_ | _TODO_ |
-| ANR | 0 | _TODO_ | _TODO_ |
+| Tiempo hasta ver el detalle, primera vez (ms) | 969 | 952 | 1 141 |
+| Tiempo hasta ver el detalle, segunda vez (desde la caché, ms) | 799 | 796 | 934 |
+| Peticiones la primera vez / la segunda vez (esperado: 0) | 2 (`/albums/100`, `/collectors`) / **0** | Igual que DEV-1 | Igual que DEV-1 |
+| CPU pico / promedio (%) | 25,1 / 4,7 | 36,3 / 8,9 | 29,7 / 6,7 |
+| Memoria total (PSS) al final (MB) | 115,7 | 99,1 | 90,5 |
+| Frames lentos / congelados | 36 / 0 de 205 (jank 12,9 %) | 124 / 0 de 201 (jank 62,3 %) | 44 / 0 de 185 (jank 21,7 %) |
+| ANR | 0 | 0 | 0 |
 
 ### P-HU03 · Listado de artistas
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver la lista, primera vez / al regresar (ms) | 1 239 / 995 | _TODO_ | _TODO_ |
-| Peticiones la primera vez / al regresar (esperado: 0) | 2 (`/musicians` y `/bands` en paralelo) / **0** | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 26,4 / 4,8 | _TODO_ | _TODO_ |
-| Memoria total (PSS) al final (MB) | 116,1 | _TODO_ | _TODO_ |
-| Frames lentos / congelados (de 236) | 32 / 0 (jank 11,0 %) | _TODO_ | _TODO_ |
-| ANR | 0 | _TODO_ | _TODO_ |
+| Tiempo hasta ver la lista, primera vez / al regresar (ms) | 1 239 / 995 | 1 108 / 756 | 1 404 / 890 |
+| Peticiones la primera vez / al regresar (esperado: 0) | 2 (`/musicians` y `/bands` en paralelo) / **0** | Igual que DEV-1 | Igual que DEV-1 |
+| CPU pico / promedio (%) | 26,4 / 4,8 | 36,7 / 9,9 | 31,4 / 8,1 |
+| Memoria total (PSS) al final (MB) | 116,1 | 87,3 | 93,5 |
+| Frames lentos / congelados | 32 / 0 de 236 (jank 11,0 %) | 174 / 0 de 261 (jank 68,0 %) | 49 / 0 de 251 (jank 26,2 %) |
+| ANR | 0 | 0 | 0 |
 
 ### P-HU04 · Detalle de artista
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver el detalle del músico / de la banda (ms) | 989 / 834 | _TODO_ | _TODO_ |
-| Tiempo hasta ver un álbum desde el detalle del artista (ms) | 791 | _TODO_ | _TODO_ |
-| Peticiones al abrir músico / álbum / banda (proxy) | 2 (`/musicians/100`, `/performerprizes`) / 2 (`/albums/100`, `/collectors`) / 1 (`/bands/101`) | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 23,6 / 4,6 | _TODO_ | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | 5 910 / 4 070 | _TODO_ | _TODO_ |
-| Memoria total (PSS) al final (MB) | 115,9 | _TODO_ | _TODO_ |
-| Frames lentos / congelados (de 334) | 46 / 0 (jank 9,4 %, p90 25 ms) | _TODO_ | _TODO_ |
-| ANR | 0 | _TODO_ | _TODO_ |
+| Tiempo hasta ver el detalle del músico / de la banda (ms) | 989 / 834 | 871 / 751 | 1 154 / 977 |
+| Tiempo hasta ver un álbum desde el detalle del artista (ms) | 791 | 1 002 | 1 077 |
+| Peticiones al abrir músico / álbum / banda (proxy) | 2 (`/musicians/100`, `/performerprizes`) / 2 (`/albums/100`, `/collectors`) / 1 (`/bands/101`) | Igual que DEV-1 | Igual que DEV-1 |
+| CPU pico / promedio (%) | 23,6 / 4,6 | 39,8 / 10,1 | 32,6 / 7,7 |
+| CPU en `main` / en otros hilos (ms) | 5 910 / 4 070 | 4 450 / 9 900 | 6 680 / 10 870 |
+| Memoria total (PSS) al final (MB) | 115,9 | 101,9 | 100,7 |
+| Frames lentos / congelados | 46 / 0 de 334 (jank 9,4 %, p90 25 ms) | 337 / 0 de 489 (jank 69,6 %, p90 28 ms) | 116 / 0 de 475 (jank 24,8 %, p90 34 ms) |
+| ANR | 0 | 0 | 0 |
 
 En P-HU04 los toques medidos son toques reales (`adb shell input tap`, ver H-1), así que el tiempo no incluye el clic de Appium (unos 50 ms) que sí incluyen los demás escenarios.
 
@@ -145,17 +149,19 @@ En P-HU04 los toques medidos son toques reales (`adb shell input tap`, ver H-1),
 
 | Métrica | DEV-1 | DEV-2 | DEV-3 |
 |---|---|---|---|
-| Tiempo hasta ver la lista, primera vez / al regresar (ms) | 1 223 / 969 | _TODO_ | _TODO_ |
-| Peticiones la primera vez / al buscar / al regresar (proxy; esperado 1 / 0 / 0) | 1 (`/collectors`) / **0** / **0** | _TODO_ | _TODO_ |
-| CPU pico / promedio (%) | 26,8 / 4,8 | _TODO_ | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | 4 660 / 3 160 | _TODO_ | _TODO_ |
-| Memoria total (PSS) al final (MB) | 111,8 | _TODO_ | _TODO_ |
-| Frames lentos / congelados (de 193) | 41 / 0 (jank 13,1 %, p90 42 ms) | _TODO_ | _TODO_ |
-| ANR | 0 | _TODO_ | _TODO_ |
+| Tiempo hasta ver la lista, primera vez / al regresar (ms) | 1 223 / 969 | 1 000 / 694 | 1 284 / 874 |
+| Peticiones la primera vez / al buscar / al regresar (proxy; esperado 1 / 0 / 0) | 1 (`/collectors`) / **0** / **0** | Igual que DEV-1 | Igual que DEV-1 |
+| CPU pico / promedio (%) | 26,8 / 4,8 | 35,3 / 8,5 | 32,9 / 6,3 |
+| CPU en `main` / en otros hilos (ms) | 4 660 / 3 160 | 2 580 / 5 030 | 4 190 / 5 670 |
+| Memoria total (PSS) al final (MB) | 111,8 | 92,2 | 90,1 |
+| Frames lentos / congelados | 41 / 0 de 193 (jank 13,1 %, p90 42 ms) | 141 / 0 de 182 (jank 78,0 %, p90 53 ms) | 42 / 0 de 165 (jank 23,3 %, p90 69 ms) |
+| ANR | 0 | 0 | 0 |
 
 Medido el 14/11/2026 con la rama `feature/hu05-listado-coleccionistas` (buscador, iniciales y fila tocable). Los valores de la sección 5 para P-HU05 son del recorrido anterior, sin búsqueda, que es el que existe en los dos builds.
 
 **Comparación entre HU (DEV-1):** la memoria se mantiene entre 111,8 y 116,3 MB de PSS y el heap Java entre 16 y 22 MB en todos los recorridos. Al final siempre queda **1 sola Activity viva** y el RSS pico no pasa de 210 MB. Al navegar no se acumula memoria.
+
+**Comparación entre dispositivos:** en DEV-2 y DEV-3 tampoco hubo ANR, cierres ni frames congelados, y queda 1 sola Activity viva. El PSS es menor (entre 87 y 102 MB) porque ninguno de los dos reporta la memoria de gráficos, que en DEV-1 es de unos 18 MB. Las peticiones a la API son las mismas en los 3 dispositivos, así que la caché se comporta igual en todos. DEV-3, de gama baja, tarda entre 3 % y 18 % más que DEV-1 en abrir cada pantalla por primera vez y tiene el doble de jank (15 % a 30 %). DEV-2 es el más rápido porque usa la CPU del computador, pero su jank no se tiene en cuenta.
 
 
 ### Información adicional · DEV-2 (emulador)
@@ -232,6 +238,57 @@ Medido el 14/11/2026 a las 20:55, después de integrar en `develop` el listado d
   - HU05 mejoró: menos frames lentos (71,9 % frente a 92,9 %) y p90 de 38 ms frente a 73 ms.
 
 Los datos crudos y la tabla `medians-20261114-211313.md` están en `docs/performance/results/emulator-api30-97a9227/` del repositorio de la app.
+
+#### Tercera corrida · sprint 3, `develop` con HU01–HU08 (`5b24d2d`)
+
+Medido el 21/11/2026 en el mismo emulador (`Pixel_3a_API_30_x86`), esta vez con **el mismo método que DEV-3** (sección [Información adicional · DEV-3](#información-adicional--dev-3-motorola-moto-e20)), para poder comparar los dos:
+
+- **Build:** debug de `develop` @ `5b24d2d`, con HU01 a HU08 y la corrección de D-07 (el intérprete del álbum abre el detalle del artista).
+- **Backend:** BackVynils local en el computador, con `api.base.url=http://localhost:3000/` y `adb reverse tcp:3000`. Entre la app y el backend queda el proxy de `e2e/profiling`, que cuenta las peticiones. Antes de la corrida se comprobó que la app recibía `200 OK` de `GET http://localhost:3000/albums`.
+- **Suite:** `e2e/profiling/run-profiling.sh despues`: los recorridos Kraken P-ONB y P-HU01 a P-HU08, 3 corridas por escenario. Cada valor es la mediana.
+- El moto e20 seguía conectado por USB; para que Kraken solo viera el emulador, `adb devices` se filtró con `ANDROID_SERIAL=emulator-5554`.
+
+**Tiempos y peticiones (mediana de 3 corridas; entre paréntesis, DEV-3)**
+
+| Escenario | Tiempo hasta ver cada pantalla (ms) | Peticiones a la API (proxy) |
+|---|---|---|
+| P-ONB | Arranque en frío **2 632** (2 887) · lista de coleccionistas 1 252 (1 662) · catálogo tras «Continuar» 1 028 (1 294) | 2 (`/collectors`, `/albums`) |
+| P-HU01 | Catálogo 1 457 (1 895) | 1 (`/albums`) · al buscar y filtrar: **0** |
+| P-HU02 | Detalle, primera vez 952 (1 141) · segunda vez 796 (934) | Primera vez: 2 (`/albums/100`, `/collectors`) · segunda vez: **0** |
+| P-HU03 | Lista, primera vez 1 108 (1 404) · al regresar 756 (890) | Primera vez: 2 (`/musicians`, `/bands`) · al regresar: **0** |
+| P-HU04 | Músico 871 (1 154) · álbum desde el artista 1 002 (1 077) · banda 751 (977) | Músico: 2 (`/musicians/100`, `/performerprizes`) · álbum: 2 (`/albums/100`, `/collectors`) · banda: 1 (`/bands/101`) |
+| P-HU05 | Lista, primera vez 1 000 (1 284) · al regresar 694 (874) | Primera vez: 1 (`/collectors`) · al buscar: **0** · al regresar: **0** |
+| P-HU06 | Detalle, primera vez 902 (1 118) · artista favorito 921 (1 002) · detalle, segunda vez 753 (976) | Primera vez: 2 (`/collectors/100`, `/collectors/100/albums`) · artista: 3 (`/musicians/100`, `/performerprizes`, `/bands`) · segunda vez: **2** (las mismas de la primera) |
+| P-HU07 | Formulario 710 (926) · confirmación de álbum creado 1 908 (2 132) · detalle del álbum creado 1 532 (1 672) | Formulario: 0 · guardar: 1 (`POST /albums`) · ver álbum: 1 (`/albums/<id>`) |
+| P-HU08 | Detalle del álbum 990 (1 209) · hoja «Agregar canción» 1 572 (1 753) · hasta que la hoja se cierra al guardar 1 352 (1 605) | Detalle: 1 (`/albums/100`) · guardar: 2 (`POST /albums/100/tracks` y `/albums/100` para recargar) |
+
+**Recursos (mediana de 3 corridas)**
+
+| Escenario | CPU pico / promedio (%) | CPU en `main` / en otros hilos (ms) | PSS al final (MB) | Heap Java (MB) | RSS pico (MB) | Frames lentos / dibujados | Jank (%) | p90 / p99 (ms) | ANR / cierres |
+|---|---|---|---|---|---|---|---|---|---|
+| P-ONB | 34,1 / 10,5 | 1 720 / 3 570 | 87,1 | 20,5 | 190,6 | 95 / 116 | 81,9 | 53 / 250 | 0 / 0 |
+| P-HU01 | 33,2 / 6,3 | 3 280 / 7 380 | 101,4 | 28,6 | 204,2 | 391 / 513 | 74,9 | 24 / 89 | 0 / 0 |
+| P-HU02 | 36,3 / 8,9 | 2 750 / 5 920 | 99,1 | 29,4 | 201,8 | 124 / 201 | 62,3 | 53 / 250 | 0 / 0 |
+| P-HU03 | 36,7 / 9,9 | 3 060 / 6 780 | 87,3 | 12,2 | 210,7 | 174 / 261 | 68,0 | 42 / 250 | 0 / 0 |
+| P-HU04 | 39,8 / 10,1 | 4 450 / 9 900 | 101,9 | 15,7 | 212,1 | 337 / 489 | 69,6 | 28 / 250 | 0 / 0 |
+| P-HU05 | 35,3 / 8,5 | 2 580 / 5 030 | 92,2 | 27,1 | 194,7 | 141 / 182 | 78,0 | 53 / 300 | 0 / 0 |
+| P-HU06 | 35,9 / 8,1 | 3 280 / 6 750 | 84,6 | 15,0 | 205,6 | 211 / 300 | 71,3 | 36 / 200 | 0 / 0 |
+| P-HU07 | 32,4 / 8,9 | 4 710 / 9 200 | 80,4 | 15,1 | 199,6 | 433 / 533 | 83,0 | 46 / 200 | 0 / 0 |
+| P-HU08 | 32,4 / 8,1 | 4 620 / 10 070 | 84,5 | 14,5 | 204,9 | 420 / 693 | 60,1 | 32 / 200 | 0 / 0 |
+
+- En todos los escenarios queda **1 sola Activity viva** al final, y ningún frame pasó de 700 ms (congelado).
+- La CPU es el porcentaje de los 6 núcleos virtuales del emulador.
+- El emulador no reporta la memoria de gráficos (sale 0 MB), por eso no está en la tabla.
+
+**Lectura de la tercera corrida.**
+
+- **ANR y estabilidad:** 0 ANR y 0 cierres en las 27 ejecuciones (9 escenarios × 3 corridas). En la corrida 3 de P-HU08 Kraken terminó con `SyntaxError: Unexpected end of JSON input` después de que el escenario pasó; su JSON quedó completo y coincide con las otras dos corridas. Es el mismo fallo de la herramienta que se vio en DEV-3.
+- **Memoria:** estable entre 80,4 y 101,9 MB de PSS, en el mismo rango que DEV-3 (89,8 a 100,7 MB). No hay crecimiento al navegar. El heap Java es mayor en el catálogo, el detalle de álbum y los coleccionistas (27 a 29 MB en P-HU01, P-HU02 y P-HU05).
+- **Caché:** las peticiones son **idénticas** a las de DEV-3 en los 9 escenarios. Volver a HU02, HU03 y HU05 hace 0 peticiones; el detalle de coleccionista (HU06) repite `/collectors/100` y `/collectors/100/albums` en la segunda apertura, lo que confirma en otro dispositivo el hallazgo de DEV-3.
+- **Tiempos:** el emulador abre cada pantalla entre 7 % y 25 % más rápido que DEV-3, porque corre sobre la CPU del computador. El orden es el mismo en los dos: lo más lento es guardar un álbum (1,9 s) y abrir la hoja de agregar canción (1,6 s).
+- **Frames:** entre 60 % y 83 % de jank, que **no es representativo**, igual que en las corridas anteriores, porque el dibujo pasa por la GPU del computador. El p90 de P-HU01 (24 ms, deslizando el catálogo) sí queda cerca del de DEV-3 (20 ms). El jank de P-HU07 se evalúa en los teléfonos físicos (55 % en DEV-3).
+
+Los datos crudos (`<escenario>-run<N>.json`, `device.json`) están en `e2e/profiling/results/despues/Android-SDK-built-for-x86/` del repositorio de la app, y el resumen con mínimos y máximos en `e2e/profiling/results/summary.md`.
 
 ### Información adicional · DEV-3 (Motorola moto e20)
 
@@ -358,5 +415,5 @@ Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las eti
 - **HU05.** La lista aparece en 1,2 s con 1 sola petición. Buscar por nombre o correo y regresar a la pestaña no hacen peticiones (medido con el proxy). Con el recorrido anterior, al regresar la lista aparecía 30 % más rápido que antes de las optimizaciones y el pico de CPU era 15 % menor.
 - **General.** En DEV-1 no hubo ningún ANR, cierre ni frame congelado en 33 ejecuciones (5 escenarios × 3 corridas × 2 builds, más P-HU04 × 3). La memoria se mantiene estable al navegar (1 sola Activity viva). Pendientes:
   - confirmar la caché con el proxy (H-4);
-  - medir DEV-2 y DEV-3;
+  - ~~medir DEV-2 y DEV-3~~: medidos el 21/11/2026, también con 0 ANR y 0 cierres (ver la sección 4); falta un tercer teléfono físico en lugar del emulador;
   - revisar el jank con el build `profiling`;
