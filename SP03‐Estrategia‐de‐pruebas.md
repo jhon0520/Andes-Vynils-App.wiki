@@ -446,6 +446,7 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Corrección de D-07: `AlbumDetailContentTest`, `HU02AlbumDetailE2ETest` y `HU04ArtistDetailE2ETest` | 25 | 25 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
 | 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Kraken, con K-HU02-01 actualizado | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | 21/11/2026 | Emulador Pixel 3a (DEV-2, información adicional), BackVynils local | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/Android-SDK-built-for-x86/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
+| 21/11/2026 | Emulador Pixel (DEV-4, información adicional), BackVynils local | 26 (Android 8.0) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR). Las fallas de la suite en Android 8 se corrigieron y se repitieron esas corridas (H-8) | `e2e/profiling/results/despues/Android-SDK-built-for-x86-API26/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | _Pendiente_ | DEV-1 y tercer dispositivo físico | | Perfilamiento de las 8 HU | | | | |
 | _Pendiente_ | Físico y emulador API 21 | | Reconocimiento aleatorio (REC-01, REC-02) | | | | |
 | _Pendiente_ | Emulador | | Exploración sistemática (REC-03) | | | | |

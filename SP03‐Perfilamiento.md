@@ -6,11 +6,11 @@ Este reporte muestra cuántos recursos consume la app en las **8 HU del MVP** (H
 
 > **Estado (21/11/2026):**
 > - **DEV-3** (Motorola moto e20, físico): medido, `develop` @ `a5a1605`.
-> - **DEV-2** (emulador): medido, `develop` @ `5b24d2d`. Es **información adicional**: la rúbrica pide 3 teléfonos físicos.
+> - **DEV-2** (emulador, Android 11): medido, `develop` @ `5b24d2d`.
+> - **DEV-4** (emulador, Android 8.0): medido, `develop` @ `5b24d2d`. Cubre la versión de Android más antigua de las medidas.
 > - **DEV-1** (HONOR 400 Smart, físico): pendiente con el build del sprint 3. Sus valores del sprint 2 (HU01–HU05) están en [SP02 · Perfilamiento › Resultados por HU](SP02‐Perfilamiento#4-resultados-por-hu).
-> - **DEV-4** (tercer teléfono físico): por definir.
 >
-> Las celdas _TODO_ marcan esos datos. Para el cierre del sprint, los 3 teléfonos físicos se miden con el **mismo APK del release**.
+> Las celdas _TODO_ marcan esos datos. Los emuladores son **información adicional**: la rúbrica pide 3 teléfonos físicos, y por ahora hay 2 (DEV-1 y DEV-3). Si se consigue un tercer teléfono, se agrega como DEV-5.
 
 ## Contenido
 
@@ -27,9 +27,9 @@ Este reporte muestra cuántos recursos consume la app en las **8 HU del MVP** (H
 | ID | Dispositivo | Android (API) | RAM | CPU | Pantalla | Gama | Responsable |
 |---|---|---|---|---|---|---|---|
 | DEV-1 | HONOR 400 Smart (LGN-NX3) | 15 (API 35) | 5,4 GB visibles para el sistema | Qualcomm SM6375 (Snapdragon 695), 8 núcleos, hasta 2,3 GHz | 720 × 1610, 320 dpi | Media | Nicolas Zambrano Madero |
-| DEV-2 | AVD Pixel 3a (`Pixel_3a_API_30_x86`, «Android SDK built for x86») en Android Emulator, GPU del host (información adicional) | 11 (API 30) | 1,5 GB asignados (1,9 GB visibles) | x86, 6 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 2220, 440 dpi | Emulador | Jhon Linares |
+| DEV-2 | AVD Pixel 3a (`Pixel_3a_API_30_x86`, «Android SDK built for x86») en Android Emulator, GPU del computador (información adicional) | 11 (API 30) | 1,5 GB asignados (1,9 GB visibles) | x86, 6 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 2220, 440 dpi | Emulador | Jhon Linares |
 | DEV-3 | Motorola moto e20 | 11 (API 30) | 2 GB (1,8 GB visibles para el sistema) | Unisoc T606 (`ums9230`), 8 núcleos, hasta 1,6 GHz | 720 × 1600, 280 dpi | Baja | Jhon Linares |
-| DEV-4 | _Por definir_ (tercer teléfono físico) | | | | | | |
+| DEV-4 | AVD Pixel (`Pixel_API_26`, «Android SDK built for x86», imagen con Google Play) en Android Emulator, GPU del computador (información adicional) | 8.0 (API 26) | 4 GB asignados (3,0 GB visibles) | x86, 4 núcleos virtuales sobre Intel Core i7-8850H 2,6 GHz | 1080 × 1920, 420 dpi | Emulador | Jhon Linares |
 
 Usamos gamas y versiones de Android distintas para observar la **fragmentación**: un problema que en un teléfono de gama media pasa desapercibido, en uno de gama baja se nota como *jank* o ANR. El script escribe los datos de esta tabla en `e2e/profiling/results/<build>/<modelo>/device.json`.
 
@@ -69,21 +69,24 @@ Es el mismo método del sprint 2 ([SP02 · Perfilamiento › Cómo se tomaron la
 **Condiciones de las corridas del 21/11/2026:**
 
 - **Backend:** BackVynils local en Docker, con `api.base.url=http://localhost:3000/` en `local.properties` y `adb reverse tcp:3000`.
-- **Build:** debug de `develop` con HU01 a HU08. DEV-3 midió `a5a1605` y DEV-2 midió `5b24d2d`, que además corrige D-07 (el intérprete del álbum abre el detalle del artista). Ese cambio no toca ningún recorrido medido.
+- **Build:** debug de `develop` con HU01 a HU08. DEV-3 midió `a5a1605`, y DEV-2 y DEV-4 midieron `5b24d2d`, que además corrige D-07 (el intérprete del álbum abre el detalle del artista). Ese cambio no toca ningún recorrido medido.
 - **Repeticiones:** 3 corridas por escenario; cada valor de las tablas es la **mediana**.
 - **Dispositivo:** con un solo dispositivo conectado. En la corrida de DEV-2 el moto e20 seguía enchufado, así que `adb devices` se filtró con `ANDROID_SERIAL=emulator-5554` para que Kraken solo viera el emulador.
+- **Carpeta de resultados:** los dos emuladores se reportan con el mismo modelo («Android SDK built for x86»). DEV-4 se corrió con `PROFILE_DEVICE_NAME=Android-SDK-built-for-x86-API26` para que sus resultados no reemplacen los de DEV-2.
+- **Repeticiones en DEV-4:** P-HU08 (3 corridas) y P-HU04 (1 corrida) se repitieron después de corregir el paso de desplazamiento de Kraken (H-8).
 
 ```bash
 e2e/profiling/build-apks.sh              # apk/despues.apk con la rama actual
 e2e/profiling/run-profiling.sh despues   # 3 corridas de cada escenario
 ```
 
-Los datos crudos están en `e2e/profiling/results/despues/<modelo>/<escenario>-run<N>.json` (`moto-e20/` y `Android-SDK-built-for-x86/`), y el resumen con mínimos y máximos en `e2e/profiling/results/summary.md`.
+Los datos crudos están en `e2e/profiling/results/despues/<modelo>/<escenario>-run<N>.json` (`moto-e20/`, `Android-SDK-built-for-x86/` y `Android-SDK-built-for-x86-API26/`), y el resumen con mínimos y máximos en `e2e/profiling/results/summary.md`.
 
 **Límites del método:**
 - Se mide un build **debug**, que no pasa por R8: los valores absolutos de CPU y *jank* son peores que en un release.
-- En el emulador (DEV-2) el dibujo pasa por la GPU del computador, así que su *jank* **no es representativo**.
-- DEV-2 y DEV-3 no reportan la memoria de gráficos en `dumpsys meminfo` (sale 0 MB). Por eso su PSS no es comparable con el de DEV-1, que sí la incluye (unos 18 MB).
+- En los emuladores (DEV-2 y DEV-4) el dibujo pasa por la GPU del computador, así que su *jank* **no es representativo**.
+- DEV-2, DEV-3 y DEV-4 no reportan la memoria de gráficos en `dumpsys meminfo` (sale 0 MB). Por eso su PSS no es comparable con el de DEV-1, que sí la incluye (unos 18 MB).
+- Android 8 (DEV-4) cuenta el PSS de otra forma: sale casi la mitad que en Android 11 con el mismo APK. Sirve para ver si la memoria crece al navegar, no para comparar el valor absoluto con los demás.
 - Cada mediana se calcula por separado: los frames lentos y los dibujados pueden venir de corridas distintas.
 - En la tabla de peticiones, «al entrar a la app» son las llamadas de la pantalla de inicio (catálogo o coleccionistas) antes del recorrido medido.
 
@@ -91,159 +94,161 @@ Los datos crudos están en `e2e/profiling/results/despues/<modelo>/<escenario>-r
 
 ### P-ONB · Onboarding
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Arranque en frío hasta el primer frame (ms) | _TODO_ | 2 632 | 2 887 | _TODO_ |
-| Tiempo hasta ver lista de coleccionistas / catálogo (ms) | _TODO_ | 1 252 / 1 028 | 1 662 / 1 294 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | 2 (`/albums`, `/collectors`) | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 34,1 / 10,5 | 24,3 / 8,0 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 1 720 / 3 570 | 2 690 / 4 050 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 87,1 | 93,8 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 20,5 / 25,1 | 13,6 / 24,4 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 190,6 · 1 | 208,5 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 95 / 0 de 116 (jank 81,9 %, p90 53 ms) | 28 / 0 de 97 (jank 29,9 %, p90 101 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Arranque en frío hasta el primer frame (ms) | _TODO_ | 2 632 | 2 887 | 2 243 |
+| Tiempo hasta ver lista de coleccionistas / catálogo (ms) | _TODO_ | 1 252 / 1 028 | 1 662 / 1 294 | 1 319 / 1 102 |
+| Peticiones a la API (proxy) | _TODO_ | 2 (`/albums`, `/collectors`) | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 34,1 / 10,5 | 24,3 / 8,0 | 41,0 / 12,6 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 1 720 / 3 570 | 2 690 / 4 050 | 1 740 / 2 290 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 87,1 | 93,8 | 46,8 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 20,5 / 25,1 | 13,6 / 24,4 | 9,3 / 7,0 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 190,6 · 1 | 208,5 · 1 | 122,0 · 1 |
+| Frames lentos / congelados | _TODO_ | 95 / 0 de 116 (jank 81,9 %, p90 53 ms) | 28 / 0 de 97 (jank 29,9 %, p90 101 ms) | 72 / 0 de 134 (jank 48,3 %, p90 40 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 ### P-HU01 · Catálogo de álbumes
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver catálogo (ms) | _TODO_ | 1 457 | 1 895 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · al buscar y filtrar: **0** | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 33,2 / 6,3 | 33,8 / 5,8 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 3 280 / 7 380 | 5 610 / 9 490 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 101,4 | 91,0 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 28,6 / 30,6 | 13,7 / 19,3 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 204,2 · 1 | 204,0 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 391 / 0 de 513 (jank 74,9 %, p90 24 ms) | 78 / 0 de 548 (jank 14,8 %, p90 20 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver catálogo (ms) | _TODO_ | 1 457 | 1 895 | 1 446 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · al buscar y filtrar: **0** | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 33,2 / 6,3 | 33,8 / 5,8 | 56,1 / 8,0 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 3 280 / 7 380 | 5 610 / 9 490 | 3 270 / 5 160 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 101,4 | 91,0 | 51,2 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 28,6 / 30,6 | 13,7 / 19,3 | 11,6 / 8,6 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 204,2 · 1 | 204,0 · 1 | 132,7 · 1 |
+| Frames lentos / congelados | _TODO_ | 391 / 0 de 513 (jank 74,9 %, p90 24 ms) | 78 / 0 de 548 (jank 14,8 %, p90 20 ms) | 160 / 0 de 485 (jank 39,6 %, p90 25 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 ### P-HU02 · Detalle de álbum
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver detalle, primera vez / detalle, segunda vez (ms) | _TODO_ | 952 / 796 | 1 141 / 934 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · primera vez: 2 (`/albums/100`, `/collectors`) · segunda vez: **0** | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 36,3 / 8,9 | 29,7 / 6,7 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 2 750 / 5 920 | 4 210 / 5 730 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 99,1 | 90,5 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 29,4 / 27,3 | 16,3 / 19,2 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 201,8 · 1 | 208,2 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 124 / 0 de 201 (jank 62,3 %, p90 53 ms) | 44 / 0 de 185 (jank 21,7 %, p90 57 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver detalle, primera vez / detalle, segunda vez (ms) | _TODO_ | 952 / 796 | 1 141 / 934 | 779 / 837 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · primera vez: 2 (`/albums/100`, `/collectors`) · segunda vez: **0** | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 36,3 / 8,9 | 29,7 / 6,7 | 55,5 / 12,4 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 2 750 / 5 920 | 4 210 / 5 730 | 2 930 / 4 340 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 99,1 | 90,5 | 51,6 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 29,4 / 27,3 | 16,3 / 19,2 | 10,2 / 9,2 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 201,8 · 1 | 208,2 · 1 | 132,8 · 1 |
+| Frames lentos / congelados | _TODO_ | 124 / 0 de 201 (jank 62,3 %, p90 53 ms) | 44 / 0 de 185 (jank 21,7 %, p90 57 ms) | 117 / 0 de 202 (jank 50,4 %, p90 46 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 ### P-HU03 · Listado de artistas
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver lista, primera vez / lista, al regresar (ms) | _TODO_ | 1 108 / 756 | 1 404 / 890 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · primera vez: 2 (`/bands`, `/musicians`) · al regresar: **0** | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 36,7 / 9,9 | 31,4 / 8,1 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 3 060 / 6 780 | 5 010 / 7 530 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 87,3 | 93,5 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 12,2 / 32,9 | 15,4 / 20,5 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 210,7 · 1 | 204,0 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 174 / 0 de 261 (jank 68,0 %, p90 42 ms) | 49 / 0 de 251 (jank 26,2 %, p90 53 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver lista, primera vez / lista, al regresar (ms) | _TODO_ | 1 108 / 756 | 1 404 / 890 | 917 / 681 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · primera vez: 2 (`/bands`, `/musicians`) · al regresar: **0** | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 36,7 / 9,9 | 31,4 / 8,1 | 56,4 / 13,2 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 3 060 / 6 780 | 5 010 / 7 530 | 3 360 / 4 760 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 87,3 | 93,5 | 49,0 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 12,2 / 32,9 | 15,4 / 20,5 | 10,0 / 8,6 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 210,7 · 1 | 204,0 · 1 | 129,9 · 1 |
+| Frames lentos / congelados | _TODO_ | 174 / 0 de 261 (jank 68,0 %, p90 42 ms) | 49 / 0 de 251 (jank 26,2 %, p90 53 ms) | 112 / 7 de 276 (jank 56,9 %, p90 36 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 ### P-HU04 · Detalle de artista
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver músico / álbum desde el artista / banda (ms) | _TODO_ | 871 / 1 002 / 751 | 1 154 / 1 077 / 977 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 3 · músico: 2 (`/musicians/100`, `/performerprizes`) · álbum: 2 (`/albums/100`, `/collectors`) · banda: 1 (`/bands/101`) | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 39,8 / 10,1 | 32,6 / 7,7 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 4 450 / 9 900 | 6 680 / 10 870 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 101,9 | 100,7 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 15,7 / 42,9 | 15,4 / 28,4 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 212,1 · 1 | 217,9 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 337 / 0 de 489 (jank 69,6 %, p90 28 ms) | 116 / 0 de 475 (jank 24,8 %, p90 34 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver músico / álbum desde el artista / banda (ms) | _TODO_ | 871 / 1 002 / 751 | 1 154 / 1 077 / 977 | 929 / 682 / 786 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 3 · músico: 2 (`/musicians/100`, `/performerprizes`) · álbum: 2 (`/albums/100`, `/collectors`) · banda: 1 (`/bands/101`) | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 39,8 / 10,1 | 32,6 / 7,7 | 51,8 / 10,7 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 4 450 / 9 900 | 6 680 / 10 870 | 5 020 / 6 110 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 101,9 | 100,7 | 54,0 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 15,7 / 42,9 | 15,4 / 28,4 | 12,2 / 9,1 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 212,1 · 1 | 217,9 · 1 | 129,9 · 1 |
+| Frames lentos / congelados | _TODO_ | 337 / 0 de 489 (jank 69,6 %, p90 28 ms) | 116 / 0 de 475 (jank 24,8 %, p90 34 ms) | 239 / 0 de 760 (jank 32,6 %, p90 27 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 En P-HU04 los toques medidos son toques reales (`adb shell input tap`, ver H-1 del sprint 2), así que el tiempo no incluye el clic de Appium.
 
 ### P-HU05 · Listado de coleccionistas
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver lista, primera vez / lista, al regresar (ms) | _TODO_ | 1 000 / 694 | 1 284 / 874 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · primera vez: 1 (`/collectors`) · al buscar: **0** · al regresar: **0** | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 35,3 / 8,5 | 32,9 / 6,3 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 2 580 / 5 030 | 4 190 / 5 670 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 92,2 | 90,1 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 27,1 / 22,9 | 17,4 / 19,4 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 194,7 · 1 | 201,4 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 141 / 0 de 182 (jank 78,0 %, p90 53 ms) | 42 / 0 de 165 (jank 23,3 %, p90 69 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver lista, primera vez / lista, al regresar (ms) | _TODO_ | 1 000 / 694 | 1 284 / 874 | 1 200 / 674 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 1 · primera vez: 1 (`/collectors`) · al buscar: **0** · al regresar: **0** | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 35,3 / 8,5 | 32,9 / 6,3 | 51,4 / 11,8 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 2 580 / 5 030 | 4 190 / 5 670 | 2 960 / 3 600 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 92,2 | 90,1 | 49,2 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 27,1 / 22,9 | 17,4 / 19,4 | 10,7 / 8,5 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 194,7 · 1 | 201,4 · 1 | 127,8 · 1 |
+| Frames lentos / congelados | _TODO_ | 141 / 0 de 182 (jank 78,0 %, p90 53 ms) | 42 / 0 de 165 (jank 23,3 %, p90 69 ms) | 92 / 11 de 171 (jank 82,5 %, p90 65 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 ### P-HU06 · Detalle de coleccionista
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver detalle, primera vez / artista favorito / detalle, segunda vez (ms) | _TODO_ | 902 / 921 / 753 | 1 118 / 1 002 / 976 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 2 · primera vez: 2 (`/collectors/100/albums`, `/collectors/100`) · artista favorito: 3 (`/bands`, `/musicians/100`, `/performerprizes`) · segunda vez: **2** (`/collectors/100/albums`, `/collectors/100`) | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 35,9 / 8,1 | 30,4 / 6,3 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 3 280 / 6 750 | 5 340 / 7 410 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 84,6 | 90,6 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 15,0 / 26,7 | 13,9 / 19,8 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 205,6 · 1 | 211,0 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 211 / 0 de 300 (jank 71,3 %, p90 36 ms) | 58 / 0 de 256 (jank 22,7 %, p90 53 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver detalle, primera vez / artista favorito / detalle, segunda vez (ms) | _TODO_ | 902 / 921 / 753 | 1 118 / 1 002 / 976 | 992 / 626 / 809 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 2 · primera vez: 2 (`/collectors/100/albums`, `/collectors/100`) · artista favorito: 3 (`/bands`, `/musicians/100`, `/performerprizes`) · segunda vez: **2** (`/collectors/100/albums`, `/collectors/100`) | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 35,9 / 8,1 | 30,4 / 6,3 | 50,5 / 10,7 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 3 280 / 6 750 | 5 340 / 7 410 | 3 490 / 4 920 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 84,6 | 90,6 | 52,5 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 15,0 / 26,7 | 13,9 / 19,8 | 11,6 / 10,4 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 205,6 · 1 | 211,0 · 1 | 136,2 · 1 |
+| Frames lentos / congelados | _TODO_ | 211 / 0 de 300 (jank 71,3 %, p90 36 ms) | 58 / 0 de 256 (jank 22,7 %, p90 53 ms) | 132 / 3 de 288 (jank 50,9 %, p90 44 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 La segunda apertura del coleccionista **repite las 2 peticiones** de la primera: el detalle de coleccionista no usa caché (ver H-5).
 
 ### P-HU07 · Crear álbum
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver formulario / confirmación de álbum creado / detalle del álbum creado (ms) | _TODO_ | 710 / 1 908 / 1 532 | 926 / 2 132 / 1 672 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 2 · formulario: **0** · guardar: 1 (`POST /albums`) · ver álbum: 1 (`/albums/<id>`) | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 32,4 / 8,9 | 22,3 / 6,0 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 4 710 / 9 200 | 6 880 / 7 870 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 80,4 | 89,8 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 15,1 / 22,3 | 16,7 / 18,6 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 199,6 · 1 | 208,8 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 433 / 0 de 533 (jank 83,0 %, p90 46 ms) | 167 / 0 de 315 (jank 55,0 %, p90 93 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver formulario / confirmación de álbum creado / detalle del álbum creado (ms) | _TODO_ | 710 / 1 908 / 1 532 | 926 / 2 132 / 1 672 | 709 / 1 997 / 1 821 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 2 · formulario: **0** · guardar: 1 (`POST /albums`) · ver álbum: 1 (`/albums/<id>`) | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 32,4 / 8,9 | 22,3 / 6,0 | 43,8 / 10,4 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 4 710 / 9 200 | 6 880 / 7 870 | 4 760 / 5 530 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 80,4 | 89,8 | 54,1 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 15,1 / 22,3 | 16,7 / 18,6 | 11,4 / 9,9 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 199,6 · 1 | 208,8 · 1 | 131,3 · 1 |
+| Frames lentos / congelados | _TODO_ | 433 / 0 de 533 (jank 83,0 %, p90 46 ms) | 167 / 0 de 315 (jank 55,0 %, p90 93 ms) | 324 / 1 de 532 (jank 61,8 %, p90 48 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 Guardar hace un solo `POST /albums`, y «Ver álbum» pide solo el álbum creado. El formulario no hace peticiones: los géneros y sellos son valores fijos de la app.
 
 ### P-HU08 · Agregar track
 
-| Métrica | DEV-1 | DEV-2 (emulador) | DEV-3 | DEV-4 |
+| Métrica | DEV-1 | DEV-2 (emulador API 30) | DEV-3 | DEV-4 (emulador API 26) |
 |---|---|---|---|---|
-| Tiempo hasta ver detalle del álbum / hoja «Agregar canción» / hoja cerrada tras guardar (ms) | _TODO_ | 990 / 1 572 / 1 352 | 1 209 / 1 753 / 1 605 | _TODO_ |
-| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 2 · detalle: 1 (`/albums/100`) · guardar: 2 (`/albums/100`, `POST /albums/100/tracks`) | Igual que DEV-2 | _TODO_ |
-| CPU pico / promedio (%) | _TODO_ | 32,4 / 8,1 | 26,3 / 5,9 | _TODO_ |
-| CPU en `main` / en otros hilos (ms) | _TODO_ | 4 620 / 10 070 | 6 190 / 8 320 | _TODO_ |
-| Memoria total (PSS) al final (MB) | _TODO_ | 84,5 | 90,9 | _TODO_ |
-| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 14,5 / 26,7 | 16,6 / 20,8 | _TODO_ |
-| RSS pico (MB) · Activities vivas al final | _TODO_ | 204,9 · 1 | 212,2 · 1 | _TODO_ |
-| Frames lentos / congelados | _TODO_ | 420 / 0 de 693 (jank 60,1 %, p90 32 ms) | 73 / 0 de 392 (jank 18,9 %, p90 38 ms) | _TODO_ |
-| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | _TODO_ |
+| Tiempo hasta ver detalle del álbum / hoja «Agregar canción» / hoja cerrada tras guardar (ms) | _TODO_ | 990 / 1 572 / 1 352 | 1 209 / 1 753 / 1 605 | 805 / 1 165 / 996 |
+| Peticiones a la API (proxy) | _TODO_ | al entrar a la app: 2 · detalle: 1 (`/albums/100`) · guardar: 2 (`/albums/100`, `POST /albums/100/tracks`) | Igual que DEV-2 | Igual que DEV-2 |
+| CPU pico / promedio (%) | _TODO_ | 32,4 / 8,1 | 26,3 / 5,9 | 44,1 / 9,4 |
+| CPU en `main` / en otros hilos (ms) | _TODO_ | 4 620 / 10 070 | 6 190 / 8 320 | 4 970 / 5 840 |
+| Memoria total (PSS) al final (MB) | _TODO_ | 84,5 | 90,9 | 52,9 |
+| Heap Java/Kotlin / nativo al final (MB) | _TODO_ | 14,5 / 26,7 | 16,6 / 20,8 | 9,6 / 9,7 |
+| RSS pico (MB) · Activities vivas al final | _TODO_ | 204,9 · 1 | 212,2 · 1 | 134,2 · 1 |
+| Frames lentos / congelados | _TODO_ | 420 / 0 de 693 (jank 60,1 %, p90 32 ms) | 73 / 0 de 392 (jank 18,9 %, p90 38 ms) | 180 / 0 de 781 (jank 25,5 %, p90 27 ms) |
+| ANR / cierres | _TODO_ | 0 / 0 | 0 / 0 | 0 / 0 |
 
 Guardar hace el `POST /albums/100/tracks` y recarga solo el detalle de ese álbum (`/albums/100`).
 
 ## 5. Comparación entre dispositivos
 
-**Estabilidad.** No hubo ningún ANR, cierre ni frame congelado en las 54 ejecuciones (9 escenarios × 3 corridas × 2 dispositivos). Al final de cada recorrido queda **1 sola Activity viva**.
+**Estabilidad.** No hubo ningún ANR ni cierre en las 81 ejecuciones (9 escenarios × 3 corridas × 3 dispositivos), y al final de cada recorrido queda **1 sola Activity viva**. DEV-2 y DEV-3 no tuvieron frames congelados. En DEV-4 aparecieron 22 frames congelados, todos en la ronda 1 de P-HU03, P-HU05, P-HU06 y P-HU07. Esa ronda corrió en los primeros minutos tras arrancar el emulador, con Google Play Services trabajando en segundo plano. En las rondas 2 y 3 no hubo ninguno, y la mediana es 0 en todos los escenarios.
 
-**Memoria.** El PSS se mantiene entre 80 y 102 MB en los dos dispositivos, sin crecer al navegar. Las HU de escritura (HU07 y HU08) no usan más memoria que las de lectura. En DEV-2 el heap Java del catálogo, del detalle de álbum y de los coleccionistas es mayor (27 a 29 MB, frente a 14 a 17 MB en DEV-3): el emulador tiene más memoria libre y el recolector de basura corre menos.
+**Memoria.** El PSS se mantiene entre 80 y 102 MB en DEV-2 y DEV-3, y entre 47 y 54 MB en DEV-4 (Android 8 lo cuenta distinto, ver límites del método), sin crecer al navegar en ninguno. Las HU de escritura (HU07 y HU08) no usan más memoria que las de lectura. En DEV-2 el heap Java del catálogo, del detalle de álbum y de los coleccionistas es mayor (27 a 29 MB, frente a 14 a 17 MB en DEV-3): el emulador tiene más memoria libre y el recolector de basura corre menos.
 
-**Peticiones y caché.** Las peticiones son **idénticas** en los dos dispositivos y en los 9 escenarios. Regresar a HU02, HU03 y HU05, y buscar o filtrar en HU01 y HU05, hace 0 peticiones. La excepción es HU06 (H-5).
+**Peticiones y caché.** Las peticiones son **idénticas** en los tres dispositivos y en los 9 escenarios, también en Android 8. Regresar a HU02, HU03 y HU05, y buscar o filtrar en HU01 y HU05, hace 0 peticiones. La excepción es HU06 (H-5).
 
-**Tiempos.** DEV-2 abre cada pantalla entre 7 % y 25 % más rápido que DEV-3, porque usa la CPU del computador. El orden es el mismo en los dos:
+**Tiempos.** DEV-2 abre cada pantalla entre 7 % y 25 % más rápido que DEV-3, porque usa la CPU del computador. DEV-4 es aún más rápido en el arranque y en HU08, y queda al nivel de DEV-2 en el catálogo, HU02 y HU07:
 
-| Operación | DEV-2 (ms) | DEV-3 (ms) |
-|---|---|---|
-| Arranque en frío | 2 632 | 2 887 |
-| Abrir el catálogo | 1 457 | 1 895 |
-| Guardar un álbum (hasta la confirmación) | 1 908 | 2 132 |
-| Abrir la hoja «Agregar canción» | 1 572 | 1 753 |
-| Guardar un track (hasta que se cierra la hoja) | 1 352 | 1 605 |
-| Abrir un detalle desde la caché (HU02, segunda vez) | 796 | 934 |
+| Operación | DEV-2 (ms) | DEV-3 (ms) | DEV-4 (ms) |
+|---|---|---|---|
+| Arranque en frío | 2 632 | 2 887 | 2 243 |
+| Abrir el catálogo | 1 457 | 1 895 | 1 446 |
+| Guardar un álbum (hasta la confirmación) | 1 908 | 2 132 | 1 997 |
+| Abrir la hoja «Agregar canción» | 1 572 | 1 753 | 1 165 |
+| Guardar un track (hasta que se cierra la hoja) | 1 352 | 1 605 | 996 |
+| Abrir un detalle desde la caché (HU02, segunda vez) | 796 | 934 | 837 |
 
-**Frames.** En DEV-3, de gama baja, entre el 15 % y el 30 % de los frames tienen *jank*, salvo P-HU07, con **55 %** (H-6). En DEV-2 el *jank* va de 60 % a 83 % y no se tiene en cuenta. El p90 del catálogo deslizándose sí es parecido en los dos (24 y 20 ms).
+La app no se comporta peor en Android 8: ningún tiempo de DEV-4 es más lento que el del teléfono de gama baja (DEV-3).
+
+**Frames.** En DEV-3, de gama baja, entre el 15 % y el 30 % de los frames tienen *jank*, salvo P-HU07, con **55 %** (H-6). En los emuladores el *jank* va de 60 % a 83 % (DEV-2) y de 26 % a 83 % (DEV-4), y no se tiene en cuenta. El p90 del catálogo deslizándose sí es parecido en los dos (24 y 20 ms).
 
 **Comparación con el sprint 2 (DEV-1, HU01–HU05).** DEV-1 se midió con otra versión de la app, así que la comparación es orientativa. DEV-3 tarda entre 3 % y 18 % más que DEV-1 en abrir cada pantalla por primera vez (arranque: 2 887 frente a 2 790 ms; catálogo: 1 895 frente a 1 604 ms) y tiene más del doble de *jank*. Las peticiones son las mismas en los 3 dispositivos.
 
@@ -253,20 +258,22 @@ Los hallazgos H-1 a H-4 son del sprint 2 ([SP02 · Perfilamiento › Hallazgos](
 
 | ID | Escenario | Dispositivo | Hallazgo | Issue |
 |---|---|---|---|---|
-| H-5 | P-HU06 | DEV-2, DEV-3 | El detalle de coleccionista no usa caché: la segunda apertura repite `GET /collectors/100` y `GET /collectors/100/albums`. Pasa igual en los dos dispositivos. Es candidato a micro-optimización, reutilizando `RepositoryCache` como en el detalle de artista | _Pendiente_ |
+| H-5 | P-HU06 | DEV-2, DEV-3, DEV-4 | El detalle de coleccionista no usa caché: la segunda apertura repite `GET /collectors/100` y `GET /collectors/100/albums`. Pasa igual en los tres dispositivos. Es candidato a micro-optimización, reutilizando `RepositoryCache` como en el detalle de artista | _Pendiente_ |
 | H-6 | P-HU07 | DEV-3 | El 55 % de los frames del formulario de crear álbum tienen *jank* (p90 de 93 ms), el doble que las demás HU en el mismo teléfono. No hay frames congelados. Se revisa con el Profiler de Android Studio (*System Trace*) antes de abrir el issue: los candidatos son los menús de género y sello y la aparición del teclado | _Pendiente_ |
 | H-7 | P-HU05, P-HU08 | DEV-3, DEV-2 | Kraken terminó con `SyntaxError: Unexpected end of JSON input` después de que el escenario pasó (corrida 3 de P-HU05 en DEV-3 y corrida 3 de P-HU08 en DEV-2), y `run-profiling.sh` marcó la corrida como fallida. Los datos quedaron completos y coinciden con las otras corridas | — (defecto de la herramienta, no de la app) |
+| H-8 | Todos, P-HU04, P-HU08 | DEV-4 | Dos fallas de la suite en Android 8, ninguna de la app. **(a)** Limpiar logcat (`logcat -b all -c`) mientras Appium lo lee falla con «failed to clear the 'main' log» y corta la sesión de Appium. Ahora, por debajo de API 28 no se limpia logcat y las lecturas se filtran desde la hora de inicio del escenario (`logcat -T`). **(b)** `UiScrollable.scrollIntoView` se detiene tras el primer desplazamiento en las listas de Compose, así que no llegaba al track nuevo de P-HU08 ni, una vez, a Rubén Blades en P-HU04. Se comprobó a mano que el track sí aparece. Ahora los pasos «I scroll to…» de Kraken deslizan con `adb shell input swipe` cuando `UiScrollable` no encuentra el elemento. Además, Android 8 no tiene `nproc`, y la suite contaba 1 núcleo en vez de 4: los porcentajes de CPU se corrigieron dividiendo entre 4 | — (defectos de la herramienta, corregidos en `e2e/profiling` y `e2e/kraken`) |
 
 Cada ANR, fuga de memoria o *jank* confirmado se registra como issue con las etiquetas `bug` y `performance` y se enlaza aquí.
 
 ## 7. Conclusiones
 
-- **Estabilidad.** Las 8 HU y el onboarding corren sin ANR, cierres ni frames congelados en un teléfono de gama baja con 2 GB de RAM y en el emulador.
-- **Memoria.** Estable entre 80 y 102 MB de PSS en todos los recorridos, sin crecer al navegar. Crear álbumes y tracks no aumenta el consumo.
+- **Estabilidad.** Las 8 HU y el onboarding corren sin ANR ni cierres en un teléfono de gama baja con 2 GB de RAM y en emuladores con Android 11 y Android 8.0.
+- **Memoria.** Estable entre 80 y 102 MB de PSS en Android 11 (entre 47 y 54 MB en Android 8), sin crecer al navegar. Crear álbumes y tracks no aumenta el consumo.
+- **Versiones de Android.** En Android 8.0 la app hace las mismas peticiones y sus tiempos están en el rango de los demás dispositivos.
 - **Caché.** Funciona en HU01–HU05: volver a una pantalla ya cargada no hace peticiones. HU06 no la usa todavía (H-5).
 - **HU de escritura.** Guardar un álbum tarda 2,1 s y guardar un track 1,6 s en DEV-3, con una sola petición de escritura y sin recargar más de lo necesario.
 - **Jank.** Es el punto débil en gama baja, sobre todo en el formulario de HU07 (H-6).
 - **Pendientes:**
-  - medir DEV-1 y DEV-4 (tercer teléfono físico) con el APK del release;
+  - medir DEV-1 con el APK del release y, si se consigue, un tercer teléfono físico (DEV-5);
   - abrir los issues de H-5 y H-6;
   - revisar H-6 con el *System Trace*.
