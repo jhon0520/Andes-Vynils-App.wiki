@@ -11,7 +11,7 @@
 
 ## Criterios de Aceptación
 - [x] Muestra la portada con el vinilo, el sello, la fecha de lanzamiento (dd/mm/aaaa), el género y la cantidad de tracks.
-- [ ] Muestra el Interprete; tocar uno abre su detalle (HU04). *El intérprete se muestra, pero todavía no es tocable.*
+- [x] Muestra el intérprete; tocar uno abre su detalle (HU04).
 - [x] La descripción aparece recortada.
 - [x] El tracklist muestra cada track numerado por lado (A1, A2…, An) con su duración en mm:ss; si no hay tracks, se muestra un estado vacío.
 - [x] Las reseñas muestran el texto, el autor y la calificación de 0 a 5 estrellas; si no hay reseñas, se muestra un estado vacío.
@@ -27,7 +27,7 @@
 
 * **Responsable:** Jhon Edman Linares Rivera · **Sprint:** SP01 · **PR:** [#21](https://github.com/jhon0520/Andes-Vynils-App/pull/21) y [#22](https://github.com/jhon0520/Andes-Vynils-App/pull/22); rediseño en [#36](https://github.com/jhon0520/Andes-Vynils-App/pull/36) (SP02) y botón «Agregar track» con HU08 en [#50](https://github.com/jhon0520/Andes-Vynils-App/pull/50) (SP03)
 * **Cómo se llega:** desde el catálogo (HU01), la discografía de un artista (HU04), la colección o las reseñas de un coleccionista (HU06) y la confirmación de HU07.
-* **Pendiente:** el intérprete no abre todavía el detalle del artista (HU04).
+* **Intérprete → HU04 (SP03):** cada intérprete es un enlace a su detalle de artista (`album_performer_{id}`). Corrige el defecto D-07 en [`1d63515`](https://github.com/jhon0520/Andes-Vynils-App/commit/1d63515).
 
 | Capa | Clases |
 |---|---|

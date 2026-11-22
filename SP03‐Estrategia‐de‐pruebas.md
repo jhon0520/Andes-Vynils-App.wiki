@@ -253,6 +253,12 @@ En la columna «Backend», **real** es BackVynils y **falso** es `FakeBackendRul
 ### HU01–HU05 y ONB · Regresión
 Los casos E2E Compose y los escenarios Kraken de los sprints 1 y 2 se ejecutan sin cambios. Están definidos en [SP01 · Casos E2E por HU](SP01-Estrategia-de-pruebas#12-casos-e2e-por-hu) y [SP02 · Casos E2E por HU](SP02‐Estrategia‐de‐pruebas#11-casos-e2e-por-hu).
 
+Con la corrección de D-07 se agrega un caso a HU02:
+
+| ID | Caso | Dado / Cuando / Entonces | Backend | Archivo |
+|---|---|---|---|---|
+| E2E-HU02-09 | Abrir el intérprete | **Dado** el detalle del álbum semilla 100, **cuando** toco su intérprete (`album_performer_100`), **entonces** se abre el detalle del artista (HU04), y al volver atrás regreso al álbum | Real | `HU02AlbumDetailE2ETest`, `HU02-album-detail.feature` |
+
 ### HU06 · Detalle de coleccionista
 
 | ID | Escenario | Dado / Cuando / Entonces | Backend | Prueba |
@@ -384,20 +390,20 @@ Los fallos de las dos técnicas se registran como issues con la etiqueta `bug`, 
 | U-25 | HU07 | Validación del formulario (obligatorios, URL, fecha no futura, enum, 500 caracteres), envío único, errores 400/412/500 que conservan los datos y confirmación | 12 + 1 | `AlbumCreateViewModelTest`, `CreateAlbumUseCaseTest` (y casos nuevos en `AlbumRepositoryImplTest`) |
 | U-26 | HU08 | Duración mm:ss (segundos 00–59), posición del nuevo track, botón deshabilitado, error que conserva los datos | 9 + 1 | `AddTrackViewModelTest`, `AddTrackUseCaseTest` |
 
-### UI de componente (`app/src/androidTest/.../ui`) · 77 pruebas
+### UI de componente (`app/src/androidTest/.../ui`) · 79 pruebas
 
 | ID | HU | Pruebas | Archivo |
 |---|---|---|---|
-| C-01 a C-06 | HU01–HU05, ONB | 54 | Las del sprint 2 |
+| C-01 a C-06 | HU01–HU05, ONB | 54 + 2 | Las del sprint 2, más dos casos de D-07 en `ui/album/AlbumDetailContentTest`: tocar un intérprete abre ese artista y, con varios intérpretes, cada uno es su propio enlace |
 | C-07 | HU06 | 9 | `ui/collector/CollectorDetailContentTest` |
 | C-08 | HU07 | 8 | `ui/album/AlbumCreateContentTest` |
 | C-09 | HU08 | 6 | `ui/album/AddTrackContentTest` |
 
-### E2E Compose (`app/src/androidTest/.../e2e`) · 62 pruebas
+### E2E Compose (`app/src/androidTest/.../e2e`) · 63 pruebas
 
 | ID | HU | Casos | Pruebas | Archivo |
 |---|---|---|---|---|
-| E-01 a E-13 | HU01–HU05, ONB | Regresión de los sprints 1 y 2 | 43 | Las del sprint 2 |
+| E-01 a E-13 | HU01–HU05, ONB | Regresión de los sprints 1 y 2, más E2E-HU02-09 | 43 + 1 | Las del sprint 2; E2E-HU02-09 en `HU02AlbumDetailE2ETest` |
 | E-14 | HU06 | E2E-HU06-01 a 04 | 4 | `HU06CollectorDetailE2ETest` |
 | E-15 | HU06 | E2E-HU06-05 a 08 | 4 | `HU06CollectorDetailErrorE2ETest` |
 | E-16 | HU07 | E2E-HU07-01 a 03 | 3 | `HU07AlbumCreateE2ETest` |
@@ -405,7 +411,7 @@ Los fallos de las dos técnicas se registran como issues con la etiqueta `bug`, 
 | E-18 | HU08 | E2E-HU08-01 y 02 | 2 | `HU08AddTrackE2ETest` |
 | E-19 | HU08 | E2E-HU08-03 a 05 | 3 | `HU08AddTrackErrorE2ETest` |
 
-Las instrumentadas suman 140 con `ExampleInstrumentedTest`.
+Las instrumentadas suman 143 con `ExampleInstrumentedTest`.
 
 ### E2E Kraken (`e2e/kraken/features`) · 12 escenarios
 
@@ -413,6 +419,8 @@ Las instrumentadas suman 140 con `ExampleInstrumentedTest`.
 |---|---|---|
 | K-HU01-01, K-HU01-02, K-HU02-01, K-HU02-02, K-HU03-01, K-HU04-01, K-HU05-01, K-ONB-01, K-ONB-02 | HU01–HU05, ONB | Los del sprint 2 |
 | K-HU06-01 | HU06 | `HU06-collector-detail.feature` |
+
+K-HU02-01 (`HU02-album-detail.feature`) suma el paso de D-07: toca el intérprete, ve el detalle del artista y vuelve al álbum.
 | K-HU07-01 | HU07 | `HU07-album-create.feature` |
 | K-HU08-01 | HU08 | `HU08-add-track.feature` |
 
@@ -435,6 +443,8 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | 21/11/2026 | Emulador Lollipop | 21 (Android 5.0) | UI de componente + E2E Compose, hasta HU08 | 140 | 140 | 0 | `am instrument -r` |
 | 21/11/2026 | Emulador Lollipop | 21 (Android 5.0) | Kraken, hasta HU08 | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | 21/11/2026 | Motorola moto e20 (físico, DEV-3) | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno) | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/moto-e20/` · `e2e/profiling/results/summary.md` |
+| 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Corrección de D-07: `AlbumDetailContentTest`, `HU02AlbumDetailE2ETest` y `HU04ArtistDetailE2ETest` | 25 | 25 | 0 | `app/build/reports/androidTests/connected/debug/index.html` |
+| 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Kraken, con K-HU02-01 actualizado | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | _Pendiente_ | DEV-1 y tercer dispositivo físico | | Perfilamiento de las 8 HU | | | | |
 | _Pendiente_ | Físico y emulador API 21 | | Reconocimiento aleatorio (REC-01, REC-02) | | | | |
 | _Pendiente_ | Emulador | | Exploración sistemática (REC-03) | | | | |
@@ -445,5 +455,5 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | ID | Severidad | Casos afectados | Descripción | Estado |
 |---|---|---|---|---|
 | D-03 | Media | — | Algunas portadas e imágenes de artistas no cargan | Cerrado: [#30](https://github.com/jhon0520/Andes-Vynils-App/issues/30) |
-| D-07 | Baja | HU02 | El intérprete del detalle del álbum todavía no abre el detalle del artista (HU04) | _Por registrar como issue_ |
+| D-07 | Baja | HU02 | El intérprete del detalle del álbum no abría el detalle del artista (HU04) | Corregido en [`1d63515`](https://github.com/jhon0520/Andes-Vynils-App/commit/1d63515) (rama `feature/hu02-interprete-artista`): cada intérprete es un enlace a su detalle. Lo cubren `AlbumDetailContentTest`, E2E-HU02-09 y K-HU02-01 |
 | _Pendiente_ | | | Hallazgos de reconocimiento, accesibilidad y perfilamiento | |

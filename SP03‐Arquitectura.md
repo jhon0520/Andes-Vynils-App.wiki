@@ -398,6 +398,7 @@ Al guardar, la hoja llama a `onSaved`, y el detalle vuelve a cargar el álbum (`
 flowchart LR
     ONB["Onboarding<br/>(RoleSelection, CollectorPicker)"] --> AL["AlbumsRoute<br/>HU01"]
     AL -->|album| AD["AlbumDetailRoute<br/>HU02"]
+    AD -->|performer| ARD
     AL -->|"Create album (collector)"| AC["AlbumCreateRoute<br/>HU07"]
     AC -->|"View album"| AD
     AC -->|"Add tracks"| ADT["AlbumDetailRoute(openAddTrack = true)<br/>+ AddTrackSheet HU08"]
