@@ -48,4 +48,4 @@ Diagramas y secuencia en [SP01 · Diseño arquitectónico](SP01-Arquitectura#hu0
 | E2E con backend falso | `HU03ArtistListErrorE2ETest` | 2 |
 | Kraken | `HU03-artist-list.feature` | K-HU03-01 |
 
-Resultados del 21/11/2026: 170 unitarias en verde en la JVM local (rama `develop`); 62 E2E Compose en verde en un Motorola moto e20 (API 30) contra BackVynils local en Docker. En el moto e20 el escenario K-HU03-01 falló porque el músico semilla quedaba fuera de pantalla al volver a la pestaña Músicos; se agregó un paso de *scroll* (PR #51) y falta volver a correrlo.
+Resultados del 21/11/2026: 170 unitarias en verde en la JVM local (rama `develop`); 62 E2E Compose en verde en un Motorola moto e20 (API 30) contra BackVynils local en Docker. En el moto e20 el escenario K-HU03-01 falló porque el músico semilla quedaba fuera de pantalla al volver a la pestaña Músicos; se agregó un paso de *scroll* (PR #51). Al volver a correrlo el mismo día en el moto e20 contra BackVynils local, K-HU03-01 pasó: 19 de 19 pasos en 57 s.

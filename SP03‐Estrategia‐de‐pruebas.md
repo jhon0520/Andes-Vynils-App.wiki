@@ -447,10 +447,16 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 | 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Kraken, con K-HU02-01 actualizado | 12 escenarios | 12 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | 21/11/2026 | Emulador Pixel 3a (DEV-2, información adicional), BackVynils local | 30 (Android 11) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR) | `e2e/profiling/results/despues/Android-SDK-built-for-x86/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
 | 21/11/2026 | Emulador Pixel (DEV-4, información adicional), BackVynils local | 26 (Android 8.0) | Perfilamiento P-ONB y P-HU01 a P-HU08 (3 corridas cada uno), `develop` @ `5b24d2d` | 9 escenarios | 9 | 0 (0 ANR). Las fallas de la suite en Android 8 se corrigieron y se repitieron esas corridas (H-8) | `e2e/profiling/results/despues/Android-SDK-built-for-x86-API26/` · [SP03 · Perfilamiento](SP03‐Perfilamiento) |
+| 21/11/2026 | Motorola moto e20 (físico), BackVynils local | 30 (Android 11) | Kraken: K-HU03-01 de nuevo, con el paso de *scroll* del PR #51 | 1 escenario (19 pasos) | 1 | 0 | `e2e/kraken/reports/<id>/index.html` |
 | _Pendiente_ | DEV-1 y tercer dispositivo físico | | Perfilamiento de las 8 HU | | | | |
-| _Pendiente_ | Físico y emulador API 21 | | Reconocimiento aleatorio (REC-01, REC-02) | | | | |
-| _Pendiente_ | Emulador | | Exploración sistemática (REC-03) | | | | |
-| _Pendiente_ | Físico | | Accesibilidad (A11Y-01 a A11Y-04) | | | | |
+| 21/11/2026 | Emulador Pixel, BackVynils local | 36 (Android 16) | Reconocimiento aleatorio (REC-01): `monkey` con semillas 1101, 2202 y 3303, 3 000 eventos cada una | 9 000 eventos | 3 de 3 corridas completas | 0 cierres, 0 ANR | `e2e/recognition/results/random/` · [SP03 · Pruebas de reconocimiento](SP03‐Pruebas‐de‐reconocimiento) |
+| 21/11/2026 | Emulador Pixel, BackVynils local | 36 (Android 16) | Exploración sistemática (REC-03) con `e2e/recognition/explore.py`, en lugar de RIPuppet | 200 acciones | 40 pantallas | 0 cierres, 0 ANR | `e2e/recognition/results/systematic/emulator/` |
+| 21/11/2026 | Motorola moto g13 (físico, DEV-5), BackVynils local | 34 (Android 14) | Exploración sistemática (REC-03) con `explore.py` | 200 acciones | 38 pantallas | 0 cierres, 0 ANR | `e2e/recognition/results/systematic/moto-g13/` |
+| 21/11/2026 | Motorola moto g13 (físico, DEV-5), BackVynils local | 34 (Android 14) | Accesibilidad (A11Y-01): Accessibility Scanner en las 10 pantallas | 11 sugerencias | 11 justificadas | 0 sin justificar | [SP03 · Accesibilidad](SP03‐Accesibilidad) |
+| 21/11/2026 | Emulador Pixel, BackVynils local | 36 (Android 16) | Accesibilidad (A11Y-01): `AccessibilityAuditE2ETest` (ATF 4.1.1) en las 10 pantallas | 10 pantallas | 0 errores, 1 advertencia justificada | 0 | [SP03 · Accesibilidad](SP03‐Accesibilidad) |
+| 21/11/2026 | JVM local y revisión de código | — | Accesibilidad (A11Y-04): Lint estricto y revisión de `sp`, `semantics`, `heading()` y `Role` | — | 0 errores de Lint | — | [SP03 · Accesibilidad › Buenas prácticas](SP03‐Accesibilidad#5-buenas-prácticas-revisadas-en-el-código) · [SP03 · Micro-optimizaciones](SP03‐Micro‐optimizaciones) |
+| _Pendiente_ | Físico y emulador API 21 | | REC-01 en un físico y en API 21 (`monkey` solo se corrió en el emulador API 36), y REC-02 (5 000 eventos apagando el wifi a mitad de la corrida) | | | | |
+| _Pendiente_ | Físico | | Accesibilidad A11Y-02 (recorrido de las 8 HU solo con TalkBack) y A11Y-03 (fuente al máximo y pantalla agrandada) | | | | |
 
 **Defectos**
 
@@ -458,4 +464,6 @@ REC-01 a REC-03 ([sección 13](#13-pruebas-de-reconocimiento)) y A11Y-01 a A11Y-
 |---|---|---|---|---|
 | D-03 | Media | — | Algunas portadas e imágenes de artistas no cargan | Cerrado: [#30](https://github.com/jhon0520/Andes-Vynils-App/issues/30) |
 | D-07 | Baja | HU02 | El intérprete del detalle del álbum no abría el detalle del artista (HU04) | Corregido en [`1d63515`](https://github.com/jhon0520/Andes-Vynils-App/commit/1d63515) (rama `feature/hu02-interprete-artista`): cada intérprete es un enlace a su detalle. Lo cubren `AlbumDetailContentTest`, E2E-HU02-09 y K-HU02-01 |
-| _Pendiente_ | | | Hallazgos de reconocimiento, accesibilidad y perfilamiento | |
+| D-08 a D-13 | — | HU01–HU08, ONB | Seis defectos del análisis de accesibilidad, issues [#54](https://github.com/jhon0520/Andes-Vynils-App/issues/54) a [#59](https://github.com/jhon0520/Andes-Vynils-App/issues/59): contraste, imágenes sin descripción, títulos que no eran encabezados, área táctil menor a 48 dp, etiquetas repetidas y la foto de Wikimedia que no cargaba. Detalle en [SP03 · Accesibilidad › Hallazgos](SP03‐Accesibilidad#3-hallazgos-y-defectos) | Corregidos en el PR [#62](https://github.com/jhon0520/Andes-Vynils-App/pull/62) |
+| — | — | — | Reconocimiento (REC-01 y REC-03): no apareció ningún defecto nuevo | — |
+| H-5, H-6 | — | HU06, HU07 | Hallazgos del perfilamiento: el detalle de coleccionista no usa caché (H-5) y el formulario de HU07 tiene 55 % de *jank* en el moto e20 (H-6). Ver [SP03 · Perfilamiento › Hallazgos](SP03‐Perfilamiento) | _Pendiente_: sin issue |
