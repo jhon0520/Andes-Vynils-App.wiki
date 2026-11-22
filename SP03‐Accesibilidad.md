@@ -82,6 +82,9 @@ Las capturas que toma la prueba ATF están en [`images/sp03-accesibilidad/atf/`]
 | D-15 | _Sin issue_ | Palabras partidas a mitad de línea: barra inferior («Coleccioni/stas» al 130 %, «Álbu/mes» al 200 %), pestaña «Músico/s» (130 %), botón «Agregar track» en 5 líneas, «Visitant/e», «Coleccio/nista» y «COLECCIONIST/A» (200 %) | Texto agrandado (A11Y-03) | Barra inferior, HU03, HU08, selección de perfil, ¿Quién eres?, HU06 | [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65): corte por sílaba con guion (`Hyphens.Auto`) en etiquetas, pestañas, opciones de perfil, títulos de tarjeta y botones («Colec-cionista»); barra inferior en una línea con «…»; en HU08, «Agregar track» baja debajo de «Cancelar» (`FlowRow`); la carátula-logotipo del onboarding no escala (WCAG 1.4.4 exceptúa los logotipos) |
 | D-16 | _Sin issue_ | El botón flotante «Crear álbum» tapa las pestañas de género y parte de las tarjetas del catálogo del coleccionista | Texto agrandado (A11Y-03) | HU01 (coleccionista), HU07 | [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65): el margen inferior de la grilla sale del alto medido del botón, así al final de la lista no tapa ningún álbum |
 | D-17 | _Sin issue_ | Al 200 %, el encabezado, el buscador, las pestañas y la barra inferior son fijos y dejan cerca de un octavo de la pantalla para la lista del catálogo; la insignia «CO» del perfil se sale del círculo | Texto agrandado (A11Y-03) | HU01 | [#65](https://github.com/jhon0520/Andes-Vynils-App/pull/65): encabezado, buscador y pestañas son ítems de la grilla y se desplazan con los álbumes; la insignia crece con su texto |
+| D-18 | _Sin issue_ | Los cambios de estado no se anuncian: resultados al filtrar o buscar, confirmación al guardar un track y el aviso «Revisa N campos.» | TalkBack (A11Y-02) | HU01, HU05, HU07, HU08 | _Pendiente_ |
+| D-19 | _Sin issue_ | El intérprete y «Leer más» del detalle del álbum se activan pero no se anuncian como botón o enlace | TalkBack (A11Y-02) | HU02 | _Pendiente_ |
+| D-20 | _Sin issue_ | Lecturas fragmentadas o repetidas: tracks en 3 paradas, metadatos del álbum en 4, teléfono y correo dos veces, «Portada de .» en la vista previa | TalkBack (A11Y-02) | HU02, HU06, HU07 | _Pendiente_ |
 
 ## 4. Sugerencias aceptadas (no se corrigen)
 
@@ -146,23 +149,36 @@ Pruebas nuevas, con la fuente al 200 % en un teléfono de 360 × 640 dp (`PhoneW
 
 ## 7. Recorrido con TalkBack (A11Y-02)
 
-_Pendiente._ Este recorrido lo tiene que hacer una persona: TalkBack no responde a los gestos que envía `adb shell input` (se probó en el moto e20 con TalkBack 17.1 y el foco no se movió), así que no se puede automatizar.
+**Cómo se probó** (22/11/2026, `develop` @ `fed7034`, BackVynils local, Motorola moto e20 con Android 11 y TalkBack 17.1): las 8 HU y el onboarding se recorrieron **solo con TalkBack**, sin tocar la pantalla. TalkBack no reconoce los gestos que envía `adb shell input`, así que se manejó con sus **atajos de teclado** desde un teclado virtual (`adb shell hid -`): Acción + → / ← para ir al elemento siguiente o anterior, y Acción + Espacio para activar. El orden del foco y los anuncios son los mismos que con gestos. Lo que TalkBack dijo en cada paso se tomó de su registro detallado (`Speaking fragment text=…`).
 
-**Cómo hacerlo** (unos 30 minutos, en un físico con TalkBack activado y la pantalla cubierta o con la «cortina de pantalla» de TalkBack):
-- Gestos: deslizar a la derecha o a la izquierda = siguiente o anterior elemento; doble toque = activar; deslizar hacia arriba y luego a la derecha = menú de lectura (para saltar por **encabezados**); deslizar hacia abajo y luego a la izquierda = atrás.
-- En cada recorrido anotar: si se completa, si el orden de lectura es lógico, si cada botón tiene nombre y si se anuncian estado, errores y cambios.
+- Script y cómo repetirlo: [`e2e/a11y/talkback/`](https://github.com/jhon0520/Andes-Vynils-App/tree/develop/e2e/a11y/talkback).
+- Transcripción completa (367 pasos): [`transcript-moto-e20.txt`](https://github.com/jhon0520/Andes-Vynils-App/blob/develop/e2e/a11y/talkback/transcript-moto-e20.txt).
 
-| # | Recorrido | Qué se debe oír | Resultado |
+| # | Recorrido | Lo que dijo TalkBack (extracto) | Resultado |
 |---|---|---|---|
-| ONB | Elegir «Coleccionista» y un coleccionista en «¿Quién eres?» | Encabezado «¿Quién eres?»; cada fila como botón de opción con su estado («seleccionado / no seleccionado»); «Continuar» deshabilitado hasta elegir | _Pendiente_ |
-| HU01 | Buscar «Abbey» y filtrar por «Rock» | Pestañas con rol de pestaña y estado seleccionado; «N resultados» al filtrar; tarjeta leída como un solo elemento | _Pendiente_ |
-| HU02 | Abrir un álbum y llegar a las reseñas | Encabezados por sección (Tracks, Reseñas); reseña agrupada con «Calificación: 4 de 5»; intérprete como enlace | _Pendiente_ |
-| HU03 | Filtrar «Bandas» | Pestañas con estado; fila «Queen, Banda» como un elemento | _Pendiente_ |
-| HU04 | Abrir un músico y su banda | «Foto de …»; encabezados Banda y Discografía | _Pendiente_ |
-| HU05 | Buscar un coleccionista sin resultados y limpiar | Encabezado «Esta funda está vacía»; botón «Limpiar búsqueda» | _Pendiente_ |
-| HU06 | Abrir un coleccionista | Teléfono y correo con su etiqueta; encabezados Artistas favoritos y Colección | _Pendiente_ |
-| HU07 | Enviar el formulario vacío y luego completarlo | Cada campo con su etiqueta; errores anunciados al enviar; confirmación al crear | _Pendiente_ |
-| HU08 | Agregar un track con duración inválida y luego válida | Encabezado «Nuevo track»; error de duración anunciado; «Agregar track» con nombre | _Pendiente_ |
+| ONB | Elegir «Coleccionista» y a Manolo Bellon en «¿Quién eres?» | «¿CÓMO QUIERES INGRESAR?. Encabezado» · «Coleccionista. Comenta, marca favoritos y gestiona tu colección. Botón» · «¿Quién eres?. Encabezado» · «Sin seleccionar. Manolo Bellon. manollo@caracol.com.co. Botón de selección» → «Seleccionado» · «Continuar como Manolo Bellon. Botón» | Se completa |
+| HU01 | Filtrar por «Rock» y buscar «Abbey» | «Álbumes. Encabezado» · «Rock. Pestaña» → «seleccionado» · «Portada de Abbey Road. Abbey Road. The Beatles. 1969 · ROCK. Botón» | Se completa. El cambio de resultados no se anuncia (D-18) |
+| HU02 | Abrir Abbey Road y llegar a la reseña | «Abbey Road. Encabezado» · «LADO A. Encabezado» · «RESEÑAS · 1. Encabezado» · «“Un clásico que nunca pasa de moda.”. Ana María Rodríguez. Calificación: 5 de 5» | Se completa. «The Beatles» y «Leer más» sin rol (D-19); cada track en 3 paradas (D-20) |
+| HU04 | Activar el intérprete «The Beatles» | «Foto de The Beatles. Imagen» · «The Beatles. Encabezado» · «INTEGRANTES · 4. Encabezado» · «DISCOGRAFÍA · 3. Encabezado» · «Portada de Let It Be. Let It Be. 1970 · EMI. Botón» | Se completa |
+| HU03 | Ir a Artistas y filtrar «Bandas» | «Artistas. Pestaña. 2 de 3» · «Bandas. Pestaña. 3 de 3» → «seleccionado» · «Foto de Queen. Queen. Banda. Botón» | Se completa |
+| HU05 | Buscar un coleccionista sin resultados y limpiar | «0 resultados» · «Esta funda está vacía. Encabezado» · «Limpiar búsqueda. Botón» → «Texto borrado» | Se completa. «0 resultados» no se anuncia solo (D-18) |
+| HU06 | Abrir a Ana María Rodríguez | «Ana María Rodríguez. Encabezado» · «ARTISTAS FAVORITOS · 3. Encabezado» · «COLECCIÓN · 3. Encabezado» · «Portada de Abbey Road. Abbey Road. PRECIO: 60 · ACTIVO. Botón» | Se completa. Teléfono y correo se leen dos veces (D-20) |
+| HU07 | Crear «TalkBack A11Y» (Rock, EMI) | «Datos del álbum. Encabezado» · «Error: Entrada no válida. Editando. Editar casilla. Nombre. Este campo es obligatorio.» · «Género. Lista desplegable» → «Ventana emergente» · «Diálogo» · ««TalkBack A11Y» ya está en el catálogo.» · «Agregar tracks. Botón» | Se completa. «Crear álbum» queda inhabilitado hasta que el formulario es válido, así que el formulario vacío no se puede enviar; los errores aparecen al salir de cada campo y se leen con el campo |
+| HU08 | Agregar «Prueba» con 05:99 y luego 04:30 | «Hoja inferior» · «Nuevo track. Encabezado» · «Será el track A1» · «…Duración (mm:ss). Usa el formato mm:ss, con segundos entre 00 y 59.» · «Agregar track. Botón. Inhabilitado» | Se completa. Al guardar no se anuncia nada (D-18); el track aparece en «LADO A» |
+
+**Lo que funciona bien:** cada pantalla tiene su título como encabezado y las secciones se pueden recorrer por encabezados; las filas y tarjetas se leen como un solo elemento con su rol; las pestañas dicen «Pestaña, 2 de 3» y su estado; los botones de opción de «¿Quién eres?» dicen «Seleccionado» o «Sin seleccionar»; los campos dicen su etiqueta y su error específico; los botones deshabilitados dicen «Inhabilitado».
+
+**Hallazgos** (también en §3):
+
+| ID | Severidad | Hallazgo | Criterio WCAG |
+|---|---|---|---|
+| D-18 | Media | Los cambios de estado no se anuncian: al filtrar o buscar (HU01, HU05) no se dice cuántos resultados quedan ni «Esta funda está vacía»; al guardar un track (HU08) no hay confirmación; el aviso «Revisa N campos.» (HU07) aparece sin anunciarse | 4.1.3 Mensajes de estado |
+| D-19 | Baja | En HU02, el intérprete («The Beatles», que abre HU04) y «Leer más» se activan pero no se anuncian como botón o enlace | 4.1.2 Nombre, función, valor |
+| D-20 | Baja | Lecturas fragmentadas o repetidas: cada track en 3 paradas («A1», «Come Together», «4:20») y los metadatos del álbum en 4; teléfono y correo de HU06 dos veces («Teléfono: 3104567890. 3104567890»); la vista previa de la portada en HU07 se lee «Portada de .» mientras el nombre está vacío | 1.3.1 Información y relaciones (buena práctica) |
+
+**Observaciones (no se registran como defecto):** el título «Álbum creado» del diálogo de HU07 no se lee al abrirlo (TalkBack dice «Diálogo» y el título se alcanza con «anterior»); en el catálogo la insignia del perfil se lee antes del título «Álbumes» porque está a su derecha y arriba.
+
+**Resultado A11Y-02:** las 8 HU y el onboarding **se completan solo con TalkBack**. Quedan 3 defectos (D-18 a D-20), ninguno impide terminar una tarea.
 
 ## 8. Cómo repetir el análisis
 
