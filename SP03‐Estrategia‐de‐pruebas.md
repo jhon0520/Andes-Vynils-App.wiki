@@ -9,6 +9,16 @@ Usa la misma plantilla de los sprints 1 y 2 (curso de *Pruebas automatizadas*): 
 3. El **perfilamiento** de las 8 HU en 3 dispositivos físicos.
 4. Las **pruebas de reconocimiento** (aleatorias y de exploración sistemática) y la **revisión de accesibilidad**.
 
+> **Dónde encontrar cada componente**
+>
+> | Componente | Objetivo (§3) | TNT (§6) | Descripción | Resultados |
+> |---|---|---|---|---|
+> | **Análisis de desempeño** | [OBJ-5](#3-objetivos-de-la-estrategia) | Fila «No funcional (desempeño)» y Lint | [§12 · Análisis de desempeño](#12-análisis-de-desempeño) | [SP03 · Perfilamiento](SP03‐Perfilamiento) |
+> | **Revisión de accesibilidad** | [OBJ-7](#3-objetivos-de-la-estrategia) | Fila «No funcional (accesibilidad)» y Lint | [§14 · Revisión de accesibilidad](#14-revisión-de-accesibilidad) | [SP03 · Accesibilidad](SP03‐Accesibilidad) |
+> | **Observabilidad** | [OBJ-9](#3-objetivos-de-la-estrategia) | Fila «No funcional (observabilidad)» | [§12 · Observabilidad](#12-análisis-de-desempeño) (al final de la sección) | [SP03 · Perfilamiento](SP03‐Perfilamiento) y [Pruebas de reconocimiento](SP03‐Pruebas‐de‐reconocimiento) |
+> | **Pruebas de reconocimiento** | [OBJ-6](#3-objetivos-de-la-estrategia) | Filas «Reconocimiento aleatorio» y «Reconocimiento por exploración sistemática» | [§13 · Pruebas de reconocimiento](#13-pruebas-de-reconocimiento) | [SP03 · Pruebas de reconocimiento](SP03‐Pruebas‐de‐reconocimiento) |
+> | **Casos E2E de las HU** | [OBJ-1 a OBJ-4](#3-objetivos-de-la-estrategia) | Filas de sistema y aceptación | [§11 · Casos E2E por HU](#11-casos-e2e-por-hu) | [§16 · Resultados](#16-resultados-de-ejecución-y-defectos) |
+
 ## Contenido
 
 1. [Aplicación bajo pruebas](#1-aplicación-bajo-pruebas)
@@ -101,6 +111,7 @@ Por eso, **toda la suite de los sprints 1 y 2 se vuelve a ejecutar** (unitarias,
 | **OBJ-6** | Reconocimiento | Encontrar *crashes*, ANR y pantallas inalcanzables con eventos aleatorios y con una exploración sistemática de la GUI, sin guiones previos. | REC-01 a REC-03 |
 | **OBJ-7** | Accesibilidad | Verificar que las pantallas cumplen las reglas de Accessibility Scanner (etiquetas, tamaño táctil de 48 dp, contraste y texto escalable) y que el recorrido principal de cada HU se completa con TalkBack y con fuente grande. | A11Y-01 a A11Y-04 |
 | **OBJ-8** | Compatibilidad | Verificar que el APK del release se instala y recorre las 8 HU sin fallos en Android 5.0 (API 21), en una versión media y en la más reciente. | Suite instrumentada + Kraken en API 21, 30 y 35 |
+| **OBJ-9** | Observabilidad | Verificar que cada *crash*, ANR, petición a la API y acceso a disco o red en el hilo principal deja rastro diagnosticable en `logcat` en el build de depuración, y que el build de release no registra los cuerpos de las peticiones. | OBS-01 a OBS-03 ([§12](#12-análisis-de-desempeño)) |
 
 ## 4. Duración de la iteración y cronograma
 
@@ -156,6 +167,7 @@ Total: 4 personas × 5 h × 2 semanas = **40 horas-persona**.
 | Sistema | **Reconocimiento por exploración sistemática** | Recorrido automático de la GUI que construye el grafo de estados y transiciones, y explora cada elemento interactivo | OBJ-6 | RIPuppet (alternativa: Firebase Robo test) |
 | Sistema | Exploratoria manual | Sesiones con objetivo (*charters*) de 30 min sobre los formularios de HU07 y HU08 | OBJ-3, OBJ-4, OBJ-6 | Manual + `adb logcat` |
 | Sistema | **No funcional (accesibilidad)** | Análisis automático de cada pantalla, recorrido con lector de pantalla y prueba con fuente y pantalla agrandadas | OBJ-7 | Accessibility Scanner, TalkBack y ajustes del sistema ([sección 14](#14-revisión-de-accesibilidad)) |
+| Sistema | **No funcional (observabilidad)** | Revisión de los registros que deja cada corrida: búfer `crash` de `logcat`, ANR, log de OkHttp por petición y violaciones de `StrictMode`; comparación del log entre el APK de depuración y el de release | OBJ-9 | `e2e/profiling` (lee `logcat -b crash`, el log de OkHttp y `dumpsys`), `e2e/recognition/scripts/run_monkey.sh` y `adb logcat -s StrictMode` ([sección 12](#12-análisis-de-desempeño)) |
 | Unidad | Estática | Lint estricto (Performance, UnusedResources, Overdraw, Accessibility) | OBJ-5, OBJ-7 | `./gradlew lint` |
 | Sistema | Compatibilidad | Suite instrumentada y Kraken en API 21, 30 y 35 | OBJ-8 | AVD + dispositivos físicos |
 
@@ -195,6 +207,8 @@ Por funcionalidad:
 - desempeño: 15 %;
 - reconocimiento: 10 %;
 - accesibilidad: 15 %.
+
+La observabilidad (OBJ-9) no tiene horas propias: sus casos se revisan con los registros que ya generan las corridas de perfilamiento y de reconocimiento.
 
 ## 8. Entorno y datos de prueba
 
@@ -326,6 +340,14 @@ Kraken **K-HU08-01** (`HU08-add-track.feature`) recorre: entrar como coleccionis
 **En qué dispositivos.** 3 teléfonos físicos de gamas y versiones de Android distintas (fragmentación): DEV-1 HONOR 400 Smart (Android 15, gama media), DEV-3 Motorola moto e20 (Android 11, gama baja) y un tercer teléfono físico por definir.
 
 **Cómo se reporta.** Tablas por HU y dispositivo, capturas y conclusiones en [SP03 · Perfilamiento](SP03‐Perfilamiento), con los datos crudos en `e2e/profiling/results/`. Cualquier ANR, fuga o *jank* se registra como issue `bug` con la etiqueta `performance`.
+
+**Observabilidad (OBJ-9).** Las mediciones de desempeño y las corridas de reconocimiento solo sirven si cada fallo deja un rastro que permita diagnosticarlo. La app expone tres señales en el build de depuración: `StrictMode` (en `WineMusicApp`) registra con la etiqueta `StrictMode` los accesos a disco o red en el hilo principal y los recursos sin cerrar; `HttpLoggingInterceptor` (en `NetworkModule`) registra cada petición y respuesta de la API con su código, y queda en `NONE` en release; y el sistema guarda los *crashes* y ANR en `logcat -b crash` y en los registros de ANR.
+
+| ID | Qué verifica | Cómo | Criterio |
+|---|---|---|---|
+| OBS-01 | Que cada *crash* o ANR deja traza | Al final de cada escenario de `e2e/profiling` y de cada semilla de Monkey (REC-01 y REC-02) se guardan `logcat -b crash` y los ANR de la app | 0 *crashes* y 0 ANR; si aparece uno, su traza basta para abrir el issue con la pila y los pasos |
+| OBS-02 | Que no hay trabajo de disco o red en el hilo principal | `adb logcat -s StrictMode` durante los recorridos P-HU01 a P-HU08 y P-ONB con el APK de depuración | 0 violaciones de `StrictMode` atribuibles a la app |
+| OBS-03 | Que las peticiones a la API se pueden rastrear sin exponer datos en producción | El log de OkHttp que `e2e/profiling` ya usa para contar peticiones, comparado con el mismo recorrido sobre el APK de release | Depuración: cada petición tiene su línea con método, URL y código. Release: ninguna línea de OkHttp |
 
 ## 13. Pruebas de reconocimiento
 
