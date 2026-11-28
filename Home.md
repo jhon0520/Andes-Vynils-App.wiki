@@ -33,6 +33,7 @@ Utilizaremos metodología Scrum y llevaremos comunicación continua por medio de
 | SP02 | 5 | [Acta semana 5](SP02‐Acta‐Semana‐5) | |
 | SP02 | 6 | [Acta semana 6](SP02‐Acta‐Semana‐6) | |
 | SP03 | 7 | [Acta semana 7](SP03‐Acta‐Semana‐7) | [Retrospectiva del sprint 2](SP03‐Retrospectiva‐SP02) |
+| SP03 | 8 | [Acta semana 7](SP03‐Acta‐Semana‐8) | |
 
 Las evidencias (capturas de cada reunión) están en el [documento de actas del equipo](https://docs.google.com/document/d/18FE3xbBaMrto_UNlFDcZVraxfUT13bbsTulDw_RbJc0/edit?usp=sharing).
 
